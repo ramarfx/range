@@ -74,6 +74,15 @@ Sumber pembanding:
 - Panduan sight picture AR-15: https://ozarkarmament.com/resources/ar-15-sight-picture/
 - Penjelasan aperture dan sight alignment: https://ozarkarmament.com/resources/how-to-use-iron-sights-on-ar15-effectively/
 
+## Audio
+
+Suara dibuat dengan earshot dari katalog rekaman public domain, bukan rekaman M4A1 asli:
+
+- Empat take tembakan 0,555 sampai 0,567 detik dari layer `gunshot/rifle` yang dipotong setelah lead-in senyapnya, `shot/pistol` untuk crack awal, `shot/heavy` lowpass untuk body, dan clack mekanik dari potongan `gun/reload`. Tail dibuat pendek agar auto fire interval 92 ms tidak menumpuk echo 2,46 detik dari rekaman rifle utuh.
+- Reload dari `gun/reload` yang di-trim plus clack `switch/push`. Dry click dan klik ADS dari switch dan click katalog.
+- Recipe, manifest, dan cara render ulang ada di `assets/audio/`.
+- Verifikasi earshot: semua file audit clean, peak -0,8 sampai -2,2 dBFS, empat shot match kuat untuk "a single rifle gunshot" dengan z +3,9 sampai +5,4. Dua take p_real-nya uncertain karena layering dan pitch. Ini rifle generik, bukan suara M4 identik, dan tetap perlu didengar manusia.
+
 ## Batas akurasi
 
 Ini model game high-detail dari Firewarden yang dimodifikasi repo 3d-fps dan dinormalisasi untuk prototipe. Bentuk, proporsi, komponen, socket, dan sight picture jauh lebih dekat ke M4A1 daripada model parametrik sebelumnya.

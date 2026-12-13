@@ -25,15 +25,37 @@ http://localhost:8080/?demo=1&view=scope&zoom=4
 
 ## Kontrol
 
-- Seret layar atau gerakkan HP: membidik.
-- ADS: masuk atau keluar sight picture.
+Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci orientasi landscape. Bila browser menolak, overlay meminta HP diputar menyamping.
+
+- Gerakkan HP atau seret layar: membidik.
 - FIRE: tembak. Tahan untuk auto.
-- TAHAN: tahan napas, mengurangi sway selama stamina tersedia.
+- ADS: masuk atau keluar sight picture.
 - RELOAD: ganti magasin.
-- OPTIC: pasang atau lepas scope.
-- INSPECT: orbit model. Seret untuk memutar, roda mouse untuk zoom.
-- KALIBRASI: reset arah target relatif.
-- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O optic, I inspect, C kalibrasi, B tahan napas.
+- SCOPE: pasang atau lepas scope. Kontrol zoom, parallax, dan turret hanya tampil saat scope aktif.
+- NAPAS: tahan untuk mengurangi sway selama stamina tersedia.
+- MENU: aktifkan gyro, kalibrasi, inspect model, dan credits.
+- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O scope, I inspect, C kalibrasi, B tahan napas, Escape menutup menu.
+
+## Gyroscope
+
+Orientasi dihitung dari quaternion perangkat relatif terhadap pose kalibrasi, dengan kompensasi sudut layar, sehingga yaw, pitch, dan cant tetap masuk akal di landscape maupun portrait. Event `deviceorientationabsolute` dipakai bila tersedia.
+
+Status gyro tampil di layar awal dan menu: aktif, menunggu, ditolak, atau tidak ada data. Android dan Brave tidak mempunyai `requestPermission` seperti iOS. Bila event tidak datang, browser mungkin memblokir sensor gerak. Dalam keadaan itu drag tetap bisa dipakai. Kalibrasi hanya memakai event valid terakhir.
+
+## Audio
+
+Suara tembakan, reload, dry click, dan klik optic dibuat dengan earshot dari katalog rekaman rifle generik dan bagian mekanis, lalu dipotong pendek agar auto fire tidak menumpuk echo panjang. Ini bukan rekaman M4 asli. File ada di `assets/audio/`, dengan recipe dan manifest pembuatannya.
+
+## Bundle standalone
+
+Publish GitHub Pages memakai satu `index.html`. Bundle dibuat dari source ini:
+
+```bash
+cd ~/workspace/scope-sim-web
+python3 tools/bundle.py
+```
+
+Hasilnya `iron-sight-range-standalone.html`: Three.js dari CDN jsDelivr versi 0.187.0, model GLB dan audio ter-embed sebagai data URI. Source `index.html` tetap memakai vendor dan aset lokal agar mudah dikembangkan.
 
 ## Model dan credits
 
