@@ -89,4 +89,4 @@ Ini model game high-detail dari Firewarden yang dimodifikasi repo 3d-fps dan din
 
 Ini tetap bukan replika manufaktur identik, bukan CAD produksi, dan tidak boleh diklaim mempunyai dimensi internal, toleransi, material, atau marking pabrikan yang identik. Scope adalah attachment generik 1x sampai 8x, bukan replika merek tertentu.
 
-Zoom scope memakai crop digital feed kamera. Ketajaman dibatasi sensor dan resolusi kamera HP. Target memakai bearing relatif terhadap kalibrasi, bukan AR world tracking. Bullet drop memakai model sederhana kecepatan awal 880 m/s, zero 100 m, tanpa drag, suhu, tekanan, atau variasi amunisi.
+Zoom scope memakai crop digital feed kamera. Ketajaman dibatasi sensor dan resolusi kamera HP. Target dan tracer memakai bearing relatif terhadap kalibrasi, bukan AR world tracking. Bullet drop memakai model sederhana kecepatan awal 880 m/s, zero 100 m, tanpa drag, suhu, tekanan, atau variasi amunisi. Kecepatan visual tracer diskalakan ke 200 m/s agar lintasan terbaca di layar HP; itu bukan kecepatan peluru sebenarnya.

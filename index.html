@@ -169,7 +169,7 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
 
   <section id="menuSheet" aria-label="Menu">
     <h2>Menu</h2>
-    <p class="hint">Tahan NAPAS untuk mengurangi sway. Seret layar untuk membidik bila gyro tidak tersedia.</p>
+    <p class="hint">Gerakkan HP pelan sampai front post di tengah aperture. Tahan NAPAS untuk mengurangi sway. Seret layar untuk membidik bila gyro tidak tersedia.</p>
     <div class="menuGrid">
       <button id="gyroBtn">Aktifkan gyro</button>
       <button id="calBtn">Kalibrasi</button>
@@ -259,11 +259,13 @@ const state = {
   ads:false, adsAmount:0, scope:false, scopeAmount:0, zoom:4, focus:100,
   score:0, shots:0, hits:0, ammo:30, time:90, roundOver:false,
   aimYaw:0, aimPitch:0, dragYaw:0, dragPitch:0, orientYaw:0, orientPitch:0, cant:0,
+  weaponYaw:0, weaponPitch:0, weaponRoll:0, weaponVelYaw:0, weaponVelPitch:0, weaponVelRoll:0,
+  boreYaw:0, borePitch:0, alignment:0, lastInputYaw:0, lastInputPitch:0, lastCant:0, inputReady:false,
   gyroStatus:'idle', gyroEvents:0, gyroLastAt:0, gyroCalibrated:false, menuOpen:false, scopeSettingsOpen:false,
   breath:false, stamina:1, recoil:0, recoilVel:0, lastShot:0, firing:false,
   reloadUntil:0, turretWind:0, turretElev:0, target:null, targetBorn:0,
   inspectYaw:1.42, inspectPitch:0.08, inspectDist:1.02,
-  messageUntil:0, modelLoaded:false, modelError:null, seed: Number(params.get('seed')||1234567)
+  messageUntil:0, modelLoaded:false, modelError:null, freezeFrame:false, seed: Number(params.get('seed')||1234567)
 };
 function rand(){ state.seed=(state.seed*1664525+1013904223)>>>0; return state.seed/4294967296; }
 
@@ -637,7 +639,7 @@ function drawDemoBackground(now){
   x.restore();
 }
 function spawnTarget(first=false){
-  const ranges=[25,50,75,100,150,200,250,300];
+  const ranges=[25,50,75,100];
   const range=first?100:ranges[Math.floor(rand()*ranges.length)];
   state.target={
     yaw:first?0:(rand()*36-18), pitch:first?0:(rand()*13-5),
@@ -649,8 +651,10 @@ function spawnTarget(first=false){
 function targetScreen(now){
   if(!state.target) return null;
   const sway=getSway(now);
-  const relYaw=state.target.yaw-state.aimYaw+sway.yaw;
-  const relPitch=state.target.pitch-state.aimPitch+sway.pitch;
+  // Target menempel pada arah pandang/kamera. Sway dan misalignment senjata
+  // tidak menggeser dunia, hanya mengubah arah bore.
+  const relYaw=state.target.yaw-state.aimYaw;
+  const relPitch=state.target.pitch-state.aimPitch;
   const fovY=camera.fov/(state.scope?state.zoom:1);
   const fovX=fovY*camera.aspect;
   const x=innerWidth*(0.5+relYaw/fovX);
@@ -723,6 +727,187 @@ function bulletDrop(range){
   const dropAt=d=>0.5*9.81*Math.pow(d/velocity,2);
   const net=dropAt(range)-dropAt(zero)*(range/zero);
   return {meters:net,deg:rad2deg(Math.atan(net/range))};
+}
+// Arah pandang (aimYaw/aimPitch) dan arah senjata dipisah. Gerakan HP/drag
+// yang cepat membuat senjata tertinggal (inersia), lalu spring-damper
+// mengembalikannya perlahan. User mengepasin front post sendiri di aperture.
+function resetWeaponAlignment(){
+  state.weaponYaw=0; state.weaponPitch=0; state.weaponRoll=0;
+  state.weaponVelYaw=0; state.weaponVelPitch=0; state.weaponVelRoll=0;
+  state.boreYaw=state.aimYaw; state.borePitch=state.aimPitch; state.alignment=0;
+  state.lastInputYaw=state.aimYaw; state.lastInputPitch=state.aimPitch;
+  state.lastCant=state.cant; state.inputReady=true;
+}
+function updateWeaponDynamics(dt,now=performance.now()){
+  if(dt<=0) return;
+  const inputYaw=clamp(state.orientYaw+state.dragYaw,-42,42);
+  const inputPitch=clamp(state.orientPitch+state.dragPitch,-30,30);
+  if(!state.inputReady){
+    state.lastInputYaw=inputYaw; state.lastInputPitch=inputPitch; state.lastCant=state.cant;
+    state.inputReady=true;
+  }
+  const dYaw=wrapDeg(inputYaw-state.lastInputYaw);
+  const dPitch=inputPitch-state.lastInputPitch;
+  const dCant=wrapDeg(state.cant-state.lastCant);
+  state.lastInputYaw=inputYaw; state.lastInputPitch=inputPitch; state.lastCant=state.cant;
+  state.aimYaw=inputYaw; state.aimPitch=inputPitch;
+
+  const ads=state.adsAmount;
+  const lag=lerp(0.38,0.62,ads);
+  // Deadzone kecil: gerakan sangat pelan tidak menghukum alignment.
+  const disturb=(delta)=>Math.abs(delta)<0.015?0:delta-Math.sign(delta)*0.015;
+  state.weaponYaw-=disturb(dYaw)*lag;
+  state.weaponPitch-=disturb(dPitch)*lag;
+  state.weaponRoll-=disturb(dCant)*0.30;
+
+  const holding=state.breath&&state.stamina>0;
+  const stiffness=holding?17:lerp(9,7.5,ads);
+  const damping=holding?6.2:lerp(4.4,3.7,ads);
+  const step=(pos,vel,target=0)=>{
+    const accel=(target-pos)*stiffness-vel*damping;
+    vel+=accel*dt; pos+=vel*dt;
+    if(Math.abs(pos-target)<0.025&&Math.abs(vel)<0.08){pos=target;vel=0;}
+    return [pos,vel];
+  };
+  [state.weaponYaw,state.weaponVelYaw]=step(state.weaponYaw,state.weaponVelYaw);
+  [state.weaponPitch,state.weaponVelPitch]=step(state.weaponPitch,state.weaponVelPitch);
+  const rollTarget=clamp(state.cant*0.22,-5,5);
+  [state.weaponRoll,state.weaponVelRoll]=step(state.weaponRoll,state.weaponVelRoll,rollTarget);
+
+  const maxYaw=lerp(5.2,2.4,ads), maxPitch=lerp(3.8,1.8,ads);
+  state.weaponYaw=clamp(state.weaponYaw,-maxYaw,maxYaw);
+  state.weaponPitch=clamp(state.weaponPitch,-maxPitch,maxPitch);
+  state.weaponRoll=clamp(state.weaponRoll,-7,7);
+
+  const sway=getSway(now);
+  state.boreYaw=state.aimYaw+state.weaponYaw+sway.yaw;
+  state.borePitch=state.aimPitch+state.weaponPitch+sway.pitch;
+  state.alignment=Math.hypot(state.weaponYaw+sway.yaw,state.weaponPitch+sway.pitch);
+}
+
+// Tracer memakai pool tetap. Koordinat virtual dalam meter relatif arah
+// pandang, lalu diskalakan 0,08 ke scene agar muzzle viewmodel dan lintasan
+// bertemu secara visual. Kecepatan visual 200 m/s: cukup cepat, tetap terlihat.
+const TRACER_SPEED=200, TRACER_SCALE=0.08, TRACER_POOL=24;
+const tracerGroup=new THREE.Group(); tracerGroup.name='bullet_tracers'; scene.add(tracerGroup);
+const tracerCoreMat=new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false});
+const tracerGlowMat=new THREE.MeshBasicMaterial({color:0xff7a26,transparent:true,opacity:0.34,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false});
+const glowTexture=(()=>{
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const x=c.getContext('2d');
+  const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)');
+  g.addColorStop(0.28,'rgba(255,220,150,0.85)');
+  g.addColorStop(1,'rgba(255,120,30,0)');
+  x.fillStyle=g; x.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+})();
+const tracerHeadMat=new THREE.SpriteMaterial({map:glowTexture,color:0xffd98a,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false});
+const impactMat=new THREE.SpriteMaterial({map:glowTexture,color:0xffc46b,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false});
+const tracers=[];
+for(let i=0;i<TRACER_POOL;i++){
+  const group=new THREE.Group(); group.visible=false; tracerGroup.add(group);
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.002,1,8,1,true),tracerCoreMat.clone());
+  const glow=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.005,1,10,1,true),tracerGlowMat.clone());
+  const head=new THREE.Sprite(tracerHeadMat.clone()); head.scale.setScalar(0.055);
+  glow.renderOrder=20; core.renderOrder=21; head.renderOrder=22;
+  group.add(glow,core,head);
+  tracers.push({group,core,glow,head,active:false,age:0,range:100,relYaw:0,relPitch:0,muzzle:new THREE.Vector3(),impact:null,onImpact:null});
+}
+const impacts=[];
+for(let i=0;i<16;i++){
+  const sprite=new THREE.Sprite(impactMat.clone());
+  sprite.visible=false; sprite.renderOrder=23; tracerGroup.add(sprite);
+  impacts.push({sprite,active:false,age:0});
+}
+let tracerCursor=0, impactCursor=0;
+function tracerPoint(tracer,distance,out=new THREE.Vector3()){
+  const drop=bulletDrop(Math.max(1,distance)).meters;
+  out.set(
+    Math.tan(deg(tracer.relYaw))*distance*TRACER_SCALE,
+    (Math.tan(deg(tracer.relPitch))*distance-drop)*TRACER_SCALE,
+    -distance*TRACER_SCALE
+  );
+  // Awal lintasan ditempel ke muzzle viewmodel, lalu menyatu ke ray bore.
+  const blend=clamp(distance/6,0,1);
+  out.lerpVectors(tracer.muzzle,out,blend*blend*(3-2*blend));
+  return out;
+}
+function orientTracerSegment(mesh,from,to){
+  const dir=new THREE.Vector3().subVectors(to,from);
+  const len=Math.max(0.001,dir.length());
+  mesh.position.copy(from).addScaledVector(dir,0.5);
+  mesh.scale.set(1,len,1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+}
+function spawnImpact(point,hit){
+  const item=impacts[impactCursor++%impacts.length];
+  item.active=true; item.age=0; item.hit=hit;
+  item.sprite.visible=true;
+  item.sprite.position.copy(point);
+  item.sprite.scale.setScalar(hit?0.055:0.04);
+  item.sprite.material.opacity=0.95;
+  item.sprite.material.color.set(hit?0xffd98a:0xd8c9a8);
+}
+function spawnTracer({range,relYaw,relPitch,onImpact,willHit=false}){
+  const tracer=tracers[tracerCursor++%tracerPoolSize()];
+  tracer.active=true; tracer.age=0; tracer.range=range; tracer.willHit=willHit;
+  tracer.relYaw=relYaw; tracer.relPitch=relPitch; tracer.onImpact=onImpact;
+  rig.updateMatrixWorld(true);
+  if(parts.muzzle_socket) parts.muzzle_socket.getWorldPosition(tracer.muzzle);
+  else tracer.muzzle.set(0,-0.02,-0.82);
+  tracer.group.visible=true;
+  updateTracerVisual(tracer,0);
+  return tracer;
+}
+function tracerPoolSize(){return TRACER_POOL;}
+function updateTracerVisual(tracer,distance){
+  const headDistance=Math.max(0.1,distance);
+  const tailDistance=Math.max(0,headDistance-9);
+  const head=tracerPoint(tracer,headDistance,new THREE.Vector3());
+  const tail=tracerPoint(tracer,tailDistance,new THREE.Vector3());
+  orientTracerSegment(tracer.core,tail,head);
+  orientTracerSegment(tracer.glow,tail,head);
+  tracer.head.position.copy(head);
+  const fade=clamp(1-Math.max(0,distance-tracer.range*0.92)/(tracer.range*0.08+1),0.25,1);
+  tracer.core.material.opacity=0.95*fade;
+  tracer.glow.material.opacity=0.34*fade;
+  tracer.head.material.opacity=0.95*fade;
+  tracer.headDistance=headDistance;
+  tracer.headPoint=head;
+}
+function updateTracers(dt){
+  for(const tracer of tracers){
+    if(!tracer.active) continue;
+    tracer.age+=dt;
+    const distance=tracer.age*TRACER_SPEED;
+    if(distance>=tracer.range){
+      updateTracerVisual(tracer,tracer.range);
+      const point=tracer.headPoint.clone();
+      const callback=tracer.onImpact;
+      tracer.active=false; tracer.group.visible=false; tracer.onImpact=null;
+      spawnImpact(point,!!tracer.willHit);
+      if(callback) callback(point);
+    }else{
+      updateTracerVisual(tracer,distance);
+    }
+  }
+  for(const item of impacts){
+    if(!item.active) continue;
+    item.age+=dt;
+    const p=item.age/0.28;
+    if(p>=1){item.active=false;item.sprite.visible=false;continue;}
+    item.sprite.scale.setScalar((item.hit?0.055:0.04)+p*0.11);
+    item.sprite.material.opacity=0.95*(1-p);
+  }
+}
+function tracerStats(){
+  return {
+    pool:TRACER_POOL,
+    active:tracers.filter(t=>t.active).length,
+    impacts:impacts.filter(i=>i.active).length,
+    speed:TRACER_SPEED
+  };
 }
 function showMessage(text,ms=1300){
   $('message').textContent=text; $('message').style.opacity='1';
@@ -815,7 +1000,13 @@ function fire(now=performance.now()){
   if(now<state.reloadUntil) return;
   if(state.ammo<=0){ playBuffer('dry',0.5); showMessage('Magasin kosong. Reload.'); state.firing=false; return; }
   state.lastShot=now; state.ammo--; state.shots++;
+  // Bore dibaca sebelum recoil mengganggu alignment.
+  updateWeaponDynamics(0.0001,now);
+  const shotBoreYaw=state.boreYaw, shotBorePitch=state.borePitch;
   state.recoilVel+=state.ads?2.7:3.5;
+  state.weaponVelPitch+=state.ads?1.55:2.15;
+  state.weaponVelYaw+=(Math.random()-0.5)*(state.ads?0.55:0.85);
+  state.weaponVelRoll+=(Math.random()-0.5)*0.8;
   MAT.flash.opacity=0.92; muzzleLight.intensity=18;
   shell.visible=true;
   if(parts.ejection_port){
@@ -829,33 +1020,42 @@ function fire(now=performance.now()){
   shell.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
   playShot();
   if(navigator.vibrate&&navigator.userActivation?.hasBeenActive) navigator.vibrate(18);
-  const t=targetScreen(now);
-  if(t&&state.target){
-    const drop=bulletDrop(state.target.range);
-    const turretYaw=rad2deg(state.turretWind/1000);
-    const turretPitch=rad2deg(state.turretElev/1000);
-    const errYaw=t.relYaw+turretYaw;
-    const errPitch=t.relPitch-drop.deg+turretPitch;
-    const err=Math.hypot(errYaw,errPitch);
-    const radius=t.angular/2;
-    if(err<=radius){
-      state.hits++;
-      const ring=err<radius*0.22?100:err<radius*0.5?75:err<radius*0.78?50:25;
-      const rangeBonus=Math.round(state.target.range/10);
-      const points=ring+rangeBonus;
-      state.score+=points;
-      $('hitMarker').style.opacity='1';
-      setTimeout(()=>$('hitMarker').style.opacity='0',180);
-      showMessage(`HIT ${points} poin`);
-      playClick();
-      setTimeout(()=>{ if(!state.roundOver) spawnTarget(); },420);
-      state.target=null;
-    }else{
-      const vertical=errPitch>0?'atas':'bawah';
-      const horizontal=errYaw>0?'kanan':'kiri';
-      showMessage(`MISS ${vertical} ${horizontal}`,850);
+  const target=state.target;
+  const range=target?target.range:100;
+  const turretYaw=rad2deg(state.turretWind/1000);
+  const turretPitch=rad2deg(state.turretElev/1000);
+  // Impact dihitung dari bore senjata, bukan tengah layar.
+  const impactYaw=target?shotBoreYaw+turretYaw-target.yaw:shotBoreYaw-state.aimYaw;
+  const impactPitch=target?shotBorePitch+turretPitch-bulletDrop(range).deg-target.pitch:shotBorePitch-state.aimPitch;
+  const err=Math.hypot(impactYaw,impactPitch);
+  const radius=target?rad2deg(Math.atan(target.size/range))/2:0;
+  const willHit=!!target&&err<=radius;
+  const targetId=target?.id;
+  spawnTracer({
+    range,
+    relYaw:shotBoreYaw-state.aimYaw+turretYaw,
+    relPitch:shotBorePitch-state.aimPitch+turretPitch,
+    willHit,
+    onImpact:()=>{
+      if(willHit&&state.target?.id===targetId){
+        state.hits++;
+        const ring=err<radius*0.22?100:err<radius*0.5?75:err<radius*0.78?50:25;
+        const points=ring+Math.round(range/10);
+        state.score+=points;
+        $('hitMarker').style.opacity='1';
+        setTimeout(()=>$('hitMarker').style.opacity='0',180);
+        showMessage(`HIT ${points} poin`);
+        playClick();
+        state.target=null;
+        setTimeout(()=>{ if(!state.roundOver&&!state.target) spawnTarget(); },260);
+      }else if(target&&state.target?.id===targetId){
+        const vertical=impactPitch>0?'atas':'bawah';
+        const horizontal=impactYaw>0?'kanan':'kiri';
+        showMessage(`MISS ${vertical} ${horizontal}`,850);
+      }
+      updateHud();
     }
-  }
+  });
   updateHud();
 }
 function reload(){
@@ -942,6 +1142,8 @@ function calibrate(silent=false){
     state.orientYaw=0; state.orientPitch=0; state.cant=0;
     if(!silent) showMessage('Gyro belum terbaca. Arah drag direset.');
   }
+  state.aimYaw=0; state.aimPitch=0;
+  resetWeaponAlignment();
 }
 function onOrientation(e){
   if(e.alpha===null||e.beta===null||e.gamma===null) return;
@@ -1186,14 +1388,17 @@ function updateWeaponTransform(now,dt){
   const hipPos=new THREE.Vector3(portrait?0.135:0.175,portrait?-0.195:-0.205,-0.66);
   const adsPos=new THREE.Vector3(0,state.scope?-0.078:-SIGHT_Y,state.scope?-0.52:(portrait?-0.44:-0.405));
   const pos=hipPos.lerp(adsPos,ads);
-  pos.x+=deg(sway.yaw)*0.16; pos.y+=deg(sway.pitch)*0.13+state.recoil*0.006;
+  // Di ADS posisi mengompensasi rotasi di rear sight: aperture relatif stabil
+  // di depan mata, front post yang bergeser. Di hip seluruh senjata ikut lag.
+  pos.x+=deg(state.weaponYaw+sway.yaw)*lerp(0.34,0.10,ads);
+  pos.y+=deg(state.weaponPitch+sway.pitch)*lerp(0.28,0.10,ads)+state.recoil*0.006;
   pos.z+=state.recoil*0.012;
   rig.position.copy(pos);
   const rigScale=lerp(0.86,1,ads); rig.scale.setScalar(rigScale);
   rig.rotation.set(
-    lerp(0.045,0,ads)+deg(sway.pitch)*0.35+state.recoil*0.035,
-    lerp(0.31,0,ads)+deg(sway.yaw)*0.38,
-    lerp(-0.055,0,ads)+deg(sway.roll)*0.55
+    lerp(0.045,0,ads)+deg(state.weaponPitch+sway.pitch)*0.88+state.recoil*0.035,
+    lerp(0.31,0,ads)-deg(state.weaponYaw+sway.yaw)*0.88,
+    lerp(-0.055,0,ads)+deg(state.weaponRoll+sway.roll)*0.72
   );
   const rearOpacity=state.scope?1:lerp(1,0.58,ads);
   rearSightMaterials.forEach(material=>{material.opacity=rearOpacity;material.depthWrite=rearOpacity>0.98;});
@@ -1229,9 +1434,13 @@ function updateWeaponTransform(now,dt){
   rifle.visible=!(state.scope&&state.scopeAmount>0.70);
   const shade=$('scopeShade');
   shade.style.opacity=state.scopeAmount;
-  shade.style.setProperty('--eye-x',`${clamp(state.cant*0.7+sway.yaw*18,-42,42)}px`);
-  shade.style.setProperty('--eye-y',`${clamp(sway.pitch*20,-34,34)}px`);
+  shade.style.setProperty('--eye-x',`${clamp(state.cant*0.55+(state.weaponYaw+sway.yaw)*22,-58,58)}px`);
+  shade.style.setProperty('--eye-y',`${clamp(-(state.weaponPitch+sway.pitch)*24,-46,46)}px`);
   reticle.style.opacity=state.scopeAmount;
+  const pxPerDeg=innerHeight/Math.max(6,camera.fov/Math.max(1,state.zoom));
+  const retX=clamp((state.weaponYaw+sway.yaw)*pxPerDeg,-86,86);
+  const retY=clamp(-(state.weaponPitch+sway.pitch)*pxPerDeg,-70,70);
+  reticle.style.transform=`translate(calc(-50% + ${retX}px),calc(-50% + ${retY}px))`;
   const feedScale=state.scope?lerp(1,state.zoom,state.scopeAmount):1;
   const panX=state.scope?-state.aimYaw*4:0, panY=state.scope?state.aimPitch*4:0;
   const focusBlur=state.scope&&state.target?clamp(Math.abs(Math.log(state.focus/state.target.range))*1.4,0,3.2):0;
@@ -1252,6 +1461,7 @@ function updateInspectCamera(){
   if(rearSightModel) rearSightModel.visible=!state.scope;
   rearSightMaterials.forEach(material=>{material.opacity=1;material.depthWrite=true;});
   parts.muzzle_flash.visible=false; MAT.flash.opacity=0; muzzleLight.intensity=0;
+  tracerGroup.visible=false;
   camera.fov=40; camera.updateProjectionMatrix();
   rig.position.set(0,0,0); rig.rotation.set(0,0,0); rig.scale.setScalar(1);
   renderer.setClearColor(0x272b29,1);
@@ -1261,13 +1471,12 @@ function updateInspectCamera(){
 let last=performance.now(), hudTick=0;
 function animate(now){
   requestAnimationFrame(animate);
-  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  const dt=state.freezeFrame?0:Math.min(0.05,(now-last)/1000); last=now;
   if(keys.has('arrowleft')||keys.has('a')) state.dragYaw-=dt*18;
   if(keys.has('arrowright')||keys.has('d')) state.dragYaw+=dt*18;
   if(keys.has('arrowup')||keys.has('w')) state.dragPitch+=dt*14;
   if(keys.has('arrowdown')||keys.has('s')) state.dragPitch-=dt*14;
-  state.aimYaw=clamp(state.orientYaw+state.dragYaw,-42,42);
-  state.aimPitch=clamp(state.orientPitch+state.dragPitch,-30,30);
+  if(!state.freezeFrame) updateWeaponDynamics(Math.max(dt,0.0001),now);
   if(state.started&&!state.inspect&&!state.roundOver){
     state.time-=dt;
     if(state.time<=0){
@@ -1283,6 +1492,7 @@ function animate(now){
   if(state.inspect) updateInspectCamera();
   else{
     camera.position.set(0,0,0); camera.rotation.set(0,0,0);
+    tracerGroup.visible=true;
     renderer.setClearColor(0x000000,0);
     if(state.started){
       demoCanvas.style.opacity=state.demo?'1':'0';
@@ -1290,6 +1500,7 @@ function animate(now){
     }
     updateWeaponTransform(now,dt);
   }
+  updateTracers(dt);
   if(now>state.messageUntil) $('message').style.opacity='0';
   if(now-hudTick>180){hudTick=now;updateHud();}
   renderer.render(scene,camera);
@@ -1323,7 +1534,7 @@ async function applyQueryMode(){
   }
 }
 applyQueryMode();
-window.__sim={state,parts,rifle,externalModel,scopeModel,rearSightModel:()=>rearSightModel,carryHandle:null,renderer,scene,camera,setAds,setScope,setInspect,setZoom,setScopeSettings,fire,reload,spawnTarget,startDemo,calibrate,bulletDrop,loadExternalModel,updateWeaponTransform,orientationQuat,relativeAim,requestOrientation,ensureAudio,audioState,audioBuffers:()=>audioBuffers,gyro};
+window.__sim={state,parts,rifle,rig,externalModel,scopeModel,rearSightModel:()=>rearSightModel,carryHandle:null,renderer,scene,camera,setAds,setScope,setInspect,setZoom,setScopeSettings,fire,reload,spawnTarget,startDemo,calibrate,bulletDrop,loadExternalModel,updateWeaponTransform,updateWeaponDynamics,resetWeaponAlignment,spawnTracer,updateTracers,tracerStats,tracers,impacts,orientationQuat,relativeAim,requestOrientation,ensureAudio,audioState,audioBuffers:()=>audioBuffers,gyro};
 window.__simReady=false;
 </script>
 </body>

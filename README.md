@@ -27,7 +27,8 @@ http://localhost:8080/?demo=1&view=scope&zoom=4
 
 Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci orientasi landscape. Bila browser menolak, overlay meminta HP diputar menyamping.
 
-- Gerakkan HP atau seret layar: membidik.
+- Gerakkan HP atau seret layar: membidik. Arah pandang dan arah senjata terpisah. Gerakan cepat membuat senjata tertinggal dan front post bergeser dari tengah aperture. Gerakkan HP pelan, tahan napas, atau tunggu senjata settle untuk mengepasin iron sight.
+- Setiap tembakan menampilkan bullet tracer dari muzzle mengikuti arah bore, lengkap dengan drop dan impact. Kecepatan visual tracer 200 m/s agar lintasan terlihat tanpa terasa seperti laser lambat.
 - FIRE: tembak. Tahan untuk auto.
 - ADS: masuk atau keluar sight picture.
 - RELOAD: ganti magasin.
@@ -41,7 +42,9 @@ Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci ori
 
 Orientasi dihitung dari quaternion perangkat relatif terhadap pose kalibrasi, dengan kompensasi sudut layar, sehingga yaw, pitch, dan cant tetap masuk akal di landscape maupun portrait. Event `deviceorientationabsolute` dipakai bila tersedia.
 
-Status gyro tampil di layar awal dan menu: aktif, menunggu, ditolak, atau tidak ada data. Android dan Brave tidak mempunyai `requestPermission` seperti iOS. Bila event tidak datang, browser mungkin memblokir sensor gerak. Dalam keadaan itu drag tetap bisa dipakai. Kalibrasi hanya memakai event valid terakhir.
+Status gyro tampil di layar awal dan menu: aktif, menunggu, ditolak, atau tidak ada data. Android dan Brave tidak mempunyai `requestPermission` seperti iOS. Bila event tidak datang, browser mungkin memblokir sensor gerak. Dalam keadaan itu drag tetap bisa dipakai dan memberi lag alignment yang sama. Kalibrasi hanya memakai event valid terakhir, lalu mereset arah pandang dan alignment senjata.
+
+Arah tembakan berasal dari bore senjata saat FIRE, bukan selalu tengah layar. Recoil mengganggu alignment, tahan napas mengurangi sway dan mempercepat settle, dan scope reticle serta eye shadow bergeser mengikuti misalignment.
 
 ## Audio
 
@@ -73,4 +76,4 @@ Atribusi juga tampil pada layar awal dan tombol CREDITS di UI. Jangan hapus atri
 
 Model eksternal ini high-detail dan jauh lebih akurat secara visual daripada model parametrik sebelumnya, tetapi bukan replika manufaktur identik dan bukan CAD produksi. Scope adalah attachment generik.
 
-Target virtual memakai arah relatif terhadap kalibrasi, bukan AR world tracking. Zoom scope adalah crop digital dari feed kamera, jadi ketajamannya dibatasi kamera HP.
+Target virtual dan tracer memakai arah relatif terhadap kalibrasi, bukan AR world tracking. Tracer adalah overlay 3D relatif arah pandang. Zoom scope adalah crop digital dari feed kamera, jadi ketajamannya dibatasi kamera HP.
