@@ -1,0 +1,83 @@
+# Sumber, atribusi, dan batas model
+
+## Model senjata utama
+
+Model senjata utama adalah **“M4A1” oleh Firewarden**:
+
+- Sketchfab: https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6
+- Lisensi: Creative Commons Attribution 4.0 International (CC BY 4.0)
+- Teks lisensi: https://creativecommons.org/licenses/by/4.0/
+- File lokal: `assets/m4a1-firewarden-ccby.glb`
+- Repo sumber file: https://github.com/cktang88/3d-fps
+- README upstream yang disalin bersama file: `assets/UPSTREAM-README.md`
+
+README repo 3d-fps menyatakan model first-person berlisensi CC BY 4.0 kecuali dinyatakan lain, telah dimodifikasi, dan AO dibakar. Untuk M4A1, README tersebut memberi kredit kepada Firewarden dan menautkan halaman Sketchfab di atas.
+
+Modifikasi integrasi di prototipe ini:
+
+- Skala model diubah menjadi 0,5 karena GLB sumber panjangnya 1,68 m dan metadata `K` bernilai 2,0. Hasil normalisasi panjang senjata 0,84 m.
+- Pivot digeser memakai `MuzzleSocket` agar bore berada pada y=0 dan muzzle pada z=-0,42 m.
+- Node `FPArms` dan rig arms tidak ditampilkan. Hanya node `Gun_m4a1` yang dipakai.
+- Node `Magazine` dianimasikan saat reload.
+- Node `ChargingHandle` dianimasikan pada fase akhir reload. Charging handle tidak bergerak saat tembakan, sesuai perilaku AR.
+- `MuzzleSocket` dipakai untuk posisi muzzle light dan flash.
+- `EjectionPort` dipakai untuk posisi awal selongsong.
+- `RearIronSightGeometry` bawaan dipakai sebagai rear sight. Front sight post dan protective ears berada pada mesh `Body`.
+- Rear sight diturunkan 4 mm setelah normalisasi agar pusat aperture sejajar ujung front post bawaan.
+- Front post dan protective ears bawaan dipertegas dengan supplement tipis yang sejajar FSB Body agar terbaca di layar HP. Badan senjata tetap model eksternal.
+- Saat ADS iron sight, material rear sight dibuat sebagian transparan sebagai simulasi fokus mata pada front post. Inspect mengembalikan opacity penuh.
+- Rear sight disembunyikan saat scope attachment dipasang agar mount scope tidak menembus housing sight.
+- Scope attachment generik, target, kamera, HUD, suara, dan gameplay dibuat untuk prototipe ini.
+
+Atribusi Firewarden, judul M4A1, URL Sketchfab, lisensi CC BY 4.0, modifikasi repo 3d-fps, dan modifikasi integrasi wajib dipertahankan di UI credits dan dokumen ini pada distribusi berikutnya.
+
+## Penilaian kandidat
+
+Render audit samping, atas, depan, hip, dan ADS menunjukkan model eksternal jauh lebih akurat dan taktis daripada model parametrik sebelumnya:
+
+- Receiver, ejection port, forward assist, selector, trigger guard, grip, magasin melengkung, buffer tube, dan stock mempunyai kontur serta detail permukaan yang terbaca.
+- Handguard quad rail, barrel step, front sight base segitiga, front post, protective ears, gas tube area, dan muzzle device terbaca sebagai M4.
+- Rear sight bawaan berbentuk flip aperture ring proporsional, bukan housing carry handle raksasa.
+- Tekstur base color, normal, metallic roughness, dan AO tertanam untuk mesh senjata.
+- FPArms tidak dipakai karena pose arms dan dua tekstur arms eksternal tidak ikut tersalin. Menghilangkan arms lebih bersih daripada menampilkan arms tanpa tekstur yang benar.
+
+## Dimensi dan socket terukur dari GLB
+
+Nilai berikut dibaca dari node, bounding box, dan socket GLB sebelum normalisasi:
+
+- Bounding box `Gun_m4a1`: x 0,1345 m, y 0,5196 m, z 1,6800 m.
+- Setelah skala 0,5: panjang senjata 0,8400 m.
+- `MuzzleSocket`: x 0, y 0,11006 m, z -0,84000 m.
+- `EjectionPort`: x 0,06000 m, y 0,13006 m, z 0,11500 m.
+- `RearIronSight`: x -0,00647 m, y 0,21096 m, z 0,23435 m.
+- Bounding box rear sight sebelum normalisasi: x 0,0810 m, y 0,0977 m, z 0,1248 m.
+- Bounding box magasin sebelum normalisasi: x 0,0467 m, y 0,3604 m, z 0,1706 m.
+- Bounding box charging handle sebelum normalisasi: x 0,0484 m, y 0,0462 m, z 0,1951 m.
+- Sight line integrasi: 0,062 m di atas bore, dihitung dari posisi aperture, front post, dan bore socket.
+
+## Dimensi publik pembanding
+
+- Panjang keseluruhan M4 stok terbuka: 838 mm.
+- Panjang keseluruhan stok tertutup: 756 mm.
+- Panjang barrel: 14.5 in atau 368 mm.
+- Sight height AR sekitar 2.6 in di atas bore.
+- Rail MIL-STD-1913: lebar sekitar 0.835 in atau 21.2 mm, slot 0.206 in atau 5.23 mm, pitch slot 0.394 in atau 10.01 mm.
+- Magasin aluminium 30 round pembanding: tinggi sekitar 7.1 in, panjang depan belakang sekitar 2.8 in, lebar sekitar 0.9 in.
+- Flash hider A2 sekitar 1.75 in, diameter luar sekitar 0.865 in.
+
+Sumber pembanding:
+
+- Colt M4 specification sheet: https://media.shootingsportsmedia.com/downloads/colt-2020-m4-specsheet-rnd7-web.pdf
+- M4 carbine dimensions summary: https://en.wikipedia.org/wiki/M4_carbine
+- Picatinny rail dimensions: https://en.wikipedia.org/wiki/Picatinny_rail
+- Brownells aluminium 30 round magazine dimensions: https://www.brownells.com/gun-parts/magazines/rifle-magazines-parts/ar-15-magazines-aluminum/?sku=430102727
+- Panduan sight picture AR-15: https://ozarkarmament.com/resources/ar-15-sight-picture/
+- Penjelasan aperture dan sight alignment: https://ozarkarmament.com/resources/how-to-use-iron-sights-on-ar15-effectively/
+
+## Batas akurasi
+
+Ini model game high-detail dari Firewarden yang dimodifikasi repo 3d-fps dan dinormalisasi untuk prototipe. Bentuk, proporsi, komponen, socket, dan sight picture jauh lebih dekat ke M4A1 daripada model parametrik sebelumnya.
+
+Ini tetap bukan replika manufaktur identik, bukan CAD produksi, dan tidak boleh diklaim mempunyai dimensi internal, toleransi, material, atau marking pabrikan yang identik. Scope adalah attachment generik 1x sampai 8x, bukan replika merek tertentu.
+
+Zoom scope memakai crop digital feed kamera. Ketajaman dibatasi sensor dan resolusi kamera HP. Target memakai bearing relatif terhadap kalibrasi, bukan AR world tracking. Bullet drop memakai model sederhana kecepatan awal 880 m/s, zero 100 m, tanpa drag, suhu, tekanan, atau variasi amunisi.
