@@ -1,6 +1,6 @@
 # Iron Sight Range
 
-Prototipe web simulasi aiming AR-15/M4 dengan kamera HP sebagai latar. Iron sight adalah default. Attachment optic generik yang tersedia adalah red dot 1x, holographic sight 1x, dan scope 1x sampai 8x. Hanya satu optic aktif pada satu waktu.
+Prototipe web simulasi aiming AR-15/M4 dengan kamera HP sebagai latar. Mode permainan endless, tanpa timer dan tanpa game over karena waktu. Target baru terus muncul setelah target sebelumnya kena. Iron sight adalah default. Attachment optic generik yang tersedia adalah red dot 1x, holographic sight 1x, dan scope 1x sampai 8x. Hanya satu optic aktif pada satu waktu.
 
 ## Menjalankan
 
@@ -29,7 +29,7 @@ http://localhost:8080/?demo=1&view=holo
 
 Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci orientasi landscape. Bila browser menolak, overlay meminta HP diputar menyamping.
 
-- Gerakkan HP atau seret layar: membidik. Arah pandang dan arah senjata terpisah. Gerakan cepat membuat senjata tertinggal dan front post bergeser dari tengah aperture. Gerakkan HP pelan, tahan napas, atau tunggu senjata settle untuk mengepasin iron sight.
+- Gerakkan HP atau seret layar: membidik. Arah pandang dan arah senjata terpisah. Gerakan cepat membuat senjata tertinggal sebentar dan front post bergeser dari tengah aperture. Deadzone, damping, dan settle dibuat lebih mudah agar koreksi pelan cepat kembali pas. Tahan napas tetap membantu.
 - Setiap tembakan menampilkan bullet tracer dari muzzle mengikuti arah bore, lengkap dengan drop dan impact. Kecepatan visual tracer 200 m/s agar lintasan terlihat tanpa terasa seperti laser lambat.
 - FIRE: tembak. Tahan untuk auto.
 - ADS: masuk atau keluar sight picture.
@@ -43,7 +43,7 @@ Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci ori
 
 ## Gyroscope
 
-Orientasi dihitung dari quaternion perangkat relatif terhadap pose kalibrasi, dengan kompensasi sudut layar, sehingga yaw, pitch, dan cant tetap masuk akal di landscape maupun portrait. Event `deviceorientationabsolute` dipakai bila tersedia.
+Orientasi dihitung dari quaternion perangkat relatif terhadap pose kalibrasi, dengan kompensasi sudut layar. Pitch gyro dibalik berdasarkan feedback pegangan HP nyata, sedangkan yaw tidak diubah. Drag fallback tidak dibalik: seret ke atas tetap membidik ke atas dan seret ke bawah tetap membidik ke bawah. Event `deviceorientationabsolute` dipakai bila tersedia.
 
 Status gyro tampil di layar awal dan menu: aktif, menunggu, ditolak, atau tidak ada data. Android dan Brave tidak mempunyai `requestPermission` seperti iOS. Bila event tidak datang, browser mungkin memblokir sensor gerak. Dalam keadaan itu drag tetap bisa dipakai dan memberi lag alignment yang sama. Kalibrasi hanya memakai event valid terakhir, lalu mereset arah pandang dan alignment senjata.
 
@@ -51,7 +51,7 @@ Arah tembakan berasal dari bore senjata saat FIRE, bukan selalu tengah layar. Re
 
 Reticle red dot dan holo adalah proyeksi collimated yang menunjuk arah bore/zero. Saat housing dan window bergeser karena misalignment, reticle tampak berpindah di dalam window tetapi tetap menunjuk titik dunia yang sama. Reticle tidak terkunci di tengah window dan tidak terkunci di tengah layar. Jadi tembakan tetap mengenai target bila reticle sudah berada di target walaupun posisinya tidak di tengah window, selain pengaruh drop dan sway saat peluru keluar. Parallax residual dibuat sangat kecil pada jarak dekat dan eye angle ekstrem, lalu hampir hilang pada 25 sampai 100 m. Residual red dot sedikit lebih terasa daripada holo.
 
-Kalibrasi ADS memakai sight line yang sama untuk semua optic. Iron sight kembali ke posisi ADS yang membuat pusat aperture dan ujung front post bertemu di tengah layar saat alignment nol. Red dot dinaikkan dan dimundurkan agar window tidak tertimpa receiver. Holo memakai bentuk compact dengan hood membulat, battery compartment melintang di depan kiri, dan panel kontrol belakang. Lingkaran reticle holo dikalibrasi sekitar 65 MOA, jadi hanya menempati sebagian kecil window, bukan memenuhi window.
+Kalibrasi ADS iron diturunkan dan dimundurkan agar front post serta protective ears terlihat jelas di dalam aperture solid saat alignment nol. Red dot memakai riser tinggi dan sempit, lalu ADS dimundurkan agar window bersih dari receiver, charging handle, handguard, dan front sight. Holo memakai bentuk compact dengan hood membulat, battery compartment melintang di depan kiri, dan panel kontrol belakang. Lingkaran reticle holo dikalibrasi sekitar 65 MOA, jadi hanya menempati sebagian kecil window, bukan memenuhi window.
 
 ## Audio
 
