@@ -51,6 +51,8 @@ Arah tembakan berasal dari bore senjata saat FIRE, bukan selalu tengah layar. Re
 
 Reticle red dot dan holo adalah proyeksi collimated yang menunjuk arah bore/zero. Saat housing dan window bergeser karena misalignment, reticle tampak berpindah di dalam window tetapi tetap menunjuk titik dunia yang sama. Reticle tidak terkunci di tengah window dan tidak terkunci di tengah layar. Jadi tembakan tetap mengenai target bila reticle sudah berada di target walaupun posisinya tidak di tengah window, selain pengaruh drop dan sway saat peluru keluar. Parallax residual dibuat sangat kecil pada jarak dekat dan eye angle ekstrem, lalu hampir hilang pada 25 sampai 100 m. Residual red dot sedikit lebih terasa daripada holo.
 
+Kalibrasi ADS memakai sight line yang sama untuk semua optic. Iron sight kembali ke posisi ADS yang membuat pusat aperture dan ujung front post bertemu di tengah layar saat alignment nol. Red dot dinaikkan dan dimundurkan agar window tidak tertimpa receiver. Holo memakai bentuk compact dengan hood membulat, battery compartment melintang di depan kiri, dan panel kontrol belakang. Lingkaran reticle holo dikalibrasi sekitar 65 MOA, jadi hanya menempati sebagian kecil window, bukan memenuhi window.
+
 ## Audio
 
 Suara tembakan, reload, dry click, dan klik optic dibuat dengan earshot dari katalog rekaman rifle generik dan bagian mekanis, lalu dipotong pendek agar auto fire tidak menumpuk echo panjang. Ini bukan rekaman M4 asli. File ada di `assets/audio/`, dengan recipe dan manifest pembuatannya.

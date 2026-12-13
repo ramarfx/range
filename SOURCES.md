@@ -23,12 +23,12 @@ Modifikasi integrasi di prototipe ini:
 - `MuzzleSocket` dipakai untuk posisi muzzle light dan flash.
 - `EjectionPort` dipakai untuk posisi awal selongsong.
 - `RearIronSightGeometry` bawaan dipakai sebagai rear sight. Front sight post dan protective ears berada pada mesh `Body`.
-- Rear sight diturunkan 11 mm setelah normalisasi agar pusat aperture sejajar ujung front post bawaan pada sight picture ADS.
+- Rear sight diturunkan 4 mm setelah normalisasi agar pusat aperture sejajar ujung front post bawaan pada sight line 0,062 m. Offset yang lebih besar pernah membuat aperture terlalu rendah dan front post tidak bisa pas, jadi offset ini jangan diubah tanpa pengukuran NDC aperture dan front post.
 - Front post dan protective ears bawaan dipertegas dengan supplement tipis yang sejajar FSB Body agar terbaca di layar HP. Badan senjata tetap model eksternal.
 - Rear sight selalu solid seperti logam, termasuk saat ADS. Material body, magasin, stock, dan rear sight dinormalisasi menjadi opaque dengan depth write aktif. Front post dilihat melalui aperture asli, tanpa fade atau lubang palsu.
 - Rear sight dan front sight supplement disembunyikan saat red dot, holo, atau scope aktif agar housing optic tidak tumpang tindih dengan iron sight. Hanya satu optic aktif.
-- Red dot generik prosedural memakai tube terbuka, mount Picatinny dengan clamp dan baut, turret elevation/windage, battery cap, lensa coating transparan, dan dot collimated kecil.
-- Holo generik prosedural memakai hood kotak lebar, window besar berframe tebal, mount clamp dan baut, battery cap, knob brightness, tombol, adjustment screw, lensa transparan, dan reticle lingkaran sekitar 65 MOA dengan center dot serta tick.
+- Red dot generik prosedural memakai tube terbuka, riser lebih tinggi, mount Picatinny dengan clamp dan baut, turret elevation/windage, battery cap, lensa coating transparan, dan dot collimated kecil. ADS dimundurkan agar tepi bawah window tidak tertimpa receiver.
+- Holo generik prosedural mengikuti siluet compact dari foto referensi user: hood membulat dan miring di depan, window persegi membulat 34 x 30 mm, battery compartment melintang di depan kiri, panel kontrol belakang dengan dua tombol panah dan tombol tengah, baut sudut, adjustment screw, label peringatan kuning generik, dan lensa transparan. Tidak ada logo atau teks merek. Reticle lingkaran dikalibrasi sekitar 65 MOA pada jarak mata ADS, dengan center dot dan tick halus.
 - Reticle red dot dan holo diproyeksikan collimated ke arah bore/zero. Window bergerak mengikuti misalignment, reticle bergeser di dalam window tetapi tetap menunjuk titik dunia yang sama. Residual parallax sangat kecil pada jarak dekat dan eye angle ekstrem, hampir parallax-free pada 25 sampai 100 m. Residual red dot sedikit lebih besar daripada holo.
 - Attachment optic generik, target, kamera, HUD, suara, dan gameplay dibuat untuk prototipe ini. Tidak ada logo atau klaim merek/model tertentu.
 
