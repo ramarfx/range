@@ -23,11 +23,14 @@ Modifikasi integrasi di prototipe ini:
 - `MuzzleSocket` dipakai untuk posisi muzzle light dan flash.
 - `EjectionPort` dipakai untuk posisi awal selongsong.
 - `RearIronSightGeometry` bawaan dipakai sebagai rear sight. Front sight post dan protective ears berada pada mesh `Body`.
-- Rear sight diturunkan 4 mm setelah normalisasi agar pusat aperture sejajar ujung front post bawaan.
+- Rear sight diturunkan 11 mm setelah normalisasi agar pusat aperture sejajar ujung front post bawaan pada sight picture ADS.
 - Front post dan protective ears bawaan dipertegas dengan supplement tipis yang sejajar FSB Body agar terbaca di layar HP. Badan senjata tetap model eksternal.
-- Saat ADS iron sight, material rear sight dibuat sebagian transparan sebagai simulasi fokus mata pada front post. Inspect mengembalikan opacity penuh.
-- Rear sight disembunyikan saat scope attachment dipasang agar mount scope tidak menembus housing sight.
-- Scope attachment generik, target, kamera, HUD, suara, dan gameplay dibuat untuk prototipe ini.
+- Rear sight selalu solid seperti logam, termasuk saat ADS. Material body, magasin, stock, dan rear sight dinormalisasi menjadi opaque dengan depth write aktif. Front post dilihat melalui aperture asli, tanpa fade atau lubang palsu.
+- Rear sight dan front sight supplement disembunyikan saat red dot, holo, atau scope aktif agar housing optic tidak tumpang tindih dengan iron sight. Hanya satu optic aktif.
+- Red dot generik prosedural memakai tube terbuka, mount Picatinny dengan clamp dan baut, turret elevation/windage, battery cap, lensa coating transparan, dan dot collimated kecil.
+- Holo generik prosedural memakai hood kotak lebar, window besar berframe tebal, mount clamp dan baut, battery cap, knob brightness, tombol, adjustment screw, lensa transparan, dan reticle lingkaran sekitar 65 MOA dengan center dot serta tick.
+- Reticle red dot dan holo diproyeksikan collimated ke arah bore/zero. Window bergerak mengikuti misalignment, reticle bergeser di dalam window tetapi tetap menunjuk titik dunia yang sama. Residual parallax sangat kecil pada jarak dekat dan eye angle ekstrem, hampir parallax-free pada 25 sampai 100 m. Residual red dot sedikit lebih besar daripada holo.
+- Attachment optic generik, target, kamera, HUD, suara, dan gameplay dibuat untuk prototipe ini. Tidak ada logo atau klaim merek/model tertentu.
 
 Atribusi Firewarden, judul M4A1, URL Sketchfab, lisensi CC BY 4.0, modifikasi repo 3d-fps, dan modifikasi integrasi wajib dipertahankan di UI credits dan dokumen ini pada distribusi berikutnya.
 
@@ -87,6 +90,6 @@ Suara dibuat dengan earshot dari katalog rekaman public domain, bukan rekaman M4
 
 Ini model game high-detail dari Firewarden yang dimodifikasi repo 3d-fps dan dinormalisasi untuk prototipe. Bentuk, proporsi, komponen, socket, dan sight picture jauh lebih dekat ke M4A1 daripada model parametrik sebelumnya.
 
-Ini tetap bukan replika manufaktur identik, bukan CAD produksi, dan tidak boleh diklaim mempunyai dimensi internal, toleransi, material, atau marking pabrikan yang identik. Scope adalah attachment generik 1x sampai 8x, bukan replika merek tertentu.
+Ini tetap bukan replika manufaktur identik, bukan CAD produksi, dan tidak boleh diklaim mempunyai dimensi internal, toleransi, material, atau marking pabrikan yang identik. Red dot, holo, dan scope adalah attachment generik prosedural, bukan replika merek atau model tertentu.
 
 Zoom scope memakai crop digital feed kamera. Ketajaman dibatasi sensor dan resolusi kamera HP. Target dan tracer memakai bearing relatif terhadap kalibrasi, bukan AR world tracking. Bullet drop memakai model sederhana kecepatan awal 880 m/s, zero 100 m, tanpa drag, suhu, tekanan, atau variasi amunisi. Kecepatan visual tracer diskalakan ke 200 m/s agar lintasan terbaca di layar HP; itu bukan kecepatan peluru sebenarnya.

@@ -109,14 +109,16 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
 .creditLine a{color:var(--amber)}
 #inspectBar{left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));display:none;gap:7px;background:rgba(10,14,11,.85);border:1px solid rgba(242,240,232,.2);border-radius:12px;padding:6px}
 #inspectBar.show{display:flex}
-#menuSheet{position:absolute;z-index:42;left:calc(10px + var(--safe-l));bottom:calc(66px + var(--safe-b));width:min(300px,calc(100vw - 20px));
+#menuSheet,#opticSheet{position:absolute;z-index:42;left:calc(10px + var(--safe-l));bottom:calc(66px + var(--safe-b));width:min(300px,calc(100vw - 20px));
   background:rgba(10,14,11,.96);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
-#menuSheet.show{display:block}
-#menuSheet h2{margin:0 0 4px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
-#menuSheet .hint{color:var(--muted);font-size:12px;line-height:1.45;margin:0 0 10px}
-.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.menuGrid button{min-height:48px;border:1px solid rgba(242,240,232,.28);background:#1b231d;color:var(--ink);border-radius:10px;font-weight:800;font-size:13px;padding:6px}
-.menuGrid button:active{border-color:var(--amber)}
+#menuSheet.show,#opticSheet.show{display:block}
+#menuSheet h2,#opticSheet h2{margin:0 0 4px;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+#menuSheet .hint,#opticSheet .hint{color:var(--muted);font-size:12px;line-height:1.45;margin:0 0 10px}
+.menuGrid,.opticGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menuGrid button,.opticGrid button{min-height:52px;border:1px solid rgba(242,240,232,.28);background:#1b231d;color:var(--ink);border-radius:10px;font-weight:800;font-size:13px;padding:6px}
+.menuGrid button:active,.opticGrid button:active,.opticGrid button.active{border-color:var(--amber);background:#2a332a}
+.opticGrid small{display:block;margin-top:2px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#opticBtn{min-width:92px}
 #menuGyro{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.45}
 #menuGyro b{color:var(--ink)}
 #rotateOverlay{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;text-align:center;
@@ -157,7 +159,7 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
 
   <nav class="hud" id="leftControls" aria-label="Kontrol kiri">
     <button class="ctl" id="menuBtn" aria-haspopup="true" aria-expanded="false">MENU</button>
-    <button class="ctl" id="opticBtn" aria-pressed="false">SCOPE</button>
+    <button class="ctl" id="opticBtn" aria-haspopup="true" aria-expanded="false">OPTIC: IRON</button>
     <button class="ctl" id="breathBtn">NAPAS</button>
   </nav>
 
@@ -177,6 +179,17 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
       <button id="creditsBtn">Credits</button>
     </div>
     <div id="menuGyro">Gyro: <b id="gyroState">belum aktif</b></div>
+  </section>
+
+  <section id="opticSheet" aria-label="Pilihan optic">
+    <h2>Pilih optic</h2>
+    <p class="hint">Satu optic aktif. Reticle red dot dan holo tetap menunjuk arah bore saat window bergeser.</p>
+    <div class="opticGrid">
+      <button type="button" data-optic="iron" aria-pressed="true">IRON<small>Aperture + front post</small></button>
+      <button type="button" data-optic="reddot" aria-pressed="false">RED DOT<small>Dot 1x</small></button>
+      <button type="button" data-optic="holo" aria-pressed="false">HOLO<small>Window + ring</small></button>
+      <button type="button" data-optic="scope" aria-pressed="false">SCOPE<small>Zoom 1-8x</small></button>
+    </div>
   </section>
 
   <div id="rotateOverlay" role="alert">
@@ -219,7 +232,7 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
     <div class="eyebrow">Credits dan lisensi</div>
     <h2>Model M4A1</h2>
     <p>Model senjata utama adalah <a href="https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6" target="_blank" rel="noreferrer">M4A1 oleh Firewarden di Sketchfab</a>, berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>.</p>
-    <p>File yang dipakai berasal dari repo <a href="https://github.com/cktang88/3d-fps" target="_blank" rel="noreferrer">cktang88/3d-fps</a>. Repo tersebut menyatakan model first-person dimodifikasi dan AO dibakar. Integrasi di sini mengubah skala menjadi 0,5, menyembunyikan arms, mengatur pivot dari socket, menyesuaikan sight agar terbaca, menganimasikan magasin dan charging handle, serta menambahkan scope attachment dan gameplay.</p>
+    <p>File yang dipakai berasal dari repo <a href="https://github.com/cktang88/3d-fps" target="_blank" rel="noreferrer">cktang88/3d-fps</a>. Repo tersebut menyatakan model first-person dimodifikasi dan AO dibakar. Integrasi di sini mengubah skala menjadi 0,5, menyembunyikan arms, mengatur pivot dari socket, menyesuaikan sight agar terbaca, menganimasikan magasin dan charging handle, serta menambahkan attachment optic generik dan gameplay.</p>
     <p>Atribusi ini wajib dipertahankan pada distribusi berikutnya.</p>
     <button class="bigBtn primary" id="closeCredits">Tutup</button>
   </section>
@@ -228,7 +241,7 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
     <div class="startCard">
       <div class="eyebrow">Kamera HP sebagai latar</div>
       <h1>Iron Sight<br>Range</h1>
-      <p>Pegang HP menyamping. Kamera belakang jadi latar, iron sight jadi bidikan utama, scope hanya attachment.</p>
+      <p>Pegang HP menyamping. Kamera belakang jadi latar. Iron sight adalah default, dengan opsi red dot, holo, dan scope.</p>
       <div class="startActions">
         <button class="bigBtn primary" id="cameraBtn" disabled>Nyalakan kamera</button>
         <button class="bigBtn" id="demoBtn" disabled>Mode demo</button>
@@ -256,12 +269,13 @@ const params = new URLSearchParams(location.search);
 
 const state = {
   started:false, demo:false, camera:false, inspect:false, inspectView:'side',
-  ads:false, adsAmount:0, scope:false, scopeAmount:0, zoom:4, focus:100,
+  ads:false, adsAmount:0, optic:'iron', scope:false, scopeAmount:0, zoom:4, focus:100,
   score:0, shots:0, hits:0, ammo:30, time:90, roundOver:false,
   aimYaw:0, aimPitch:0, dragYaw:0, dragPitch:0, orientYaw:0, orientPitch:0, cant:0,
   weaponYaw:0, weaponPitch:0, weaponRoll:0, weaponVelYaw:0, weaponVelPitch:0, weaponVelRoll:0,
   boreYaw:0, borePitch:0, alignment:0, lastInputYaw:0, lastInputPitch:0, lastCant:0, inputReady:false,
-  gyroStatus:'idle', gyroEvents:0, gyroLastAt:0, gyroCalibrated:false, menuOpen:false, scopeSettingsOpen:false,
+  opticWindowNdc:null, opticReticleNdc:null, opticReticleLocal:null, opticResidualParallax:0,
+  gyroStatus:'idle', gyroEvents:0, gyroLastAt:0, gyroCalibrated:false, menuOpen:false, opticSheetOpen:false, scopeSettingsOpen:false,
   breath:false, stamina:1, recoil:0, recoilVel:0, lastShot:0, firing:false,
   reloadUntil:0, turretWind:0, turretElev:0, target:null, targetBorn:0,
   inspectYaw:1.42, inspectPitch:0.08, inspectDist:1.02,
@@ -348,7 +362,13 @@ const MAT = {
   brass: mat(0xb98a3e,0.32,0.92,{env:1.05}),
   recess: new THREE.MeshStandardMaterial({color:0x050706,roughness:0.9,metalness:0.15}),
   lens: new THREE.MeshPhysicalMaterial({color:0x183d42,roughness:0.08,metalness:0.05,transparent:true,opacity:0.88,envMapIntensity:1.8,clearcoat:1}),
-  rearSight: new THREE.MeshStandardMaterial({color:0x232824,roughness:0.7,metalness:0.68,transparent:true,opacity:0.97,bumpMap:fineNoise,bumpScale:0.0002,roughnessMap:metalRoughness,envMapIntensity:0.72}),
+  anodized: mat(0x171a18,0.58,0.55,{env:0.55}),
+  anodizedLight: mat(0x242825,0.62,0.5,{env:0.5}),
+  opticInner: new THREE.MeshStandardMaterial({color:0x070908,roughness:0.92,metalness:0.18,side:THREE.BackSide,envMapIntensity:0.16}),
+  opticLens: new THREE.MeshPhysicalMaterial({color:0x7fb4ad,roughness:0.045,metalness:0,transparent:true,opacity:0.16,envMapIntensity:2.1,clearcoat:1,depthWrite:false,side:THREE.DoubleSide}),
+  contactShadow: new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.34,depthWrite:false}),
+  rearSight: new THREE.MeshStandardMaterial({color:0x232824,roughness:0.7,metalness:0.68,transparent:false,opacity:1,depthWrite:true,bumpMap:fineNoise,bumpScale:0.0002,roughnessMap:metalRoughness,envMapIntensity:0.72}),
+  frontPost: new THREE.MeshStandardMaterial({color:0x111412,roughness:0.82,metalness:0.42,transparent:false,opacity:1,depthWrite:true,envMapIntensity:0.28}),
   marking: new THREE.MeshBasicMaterial({color:0xc9cdc4}),
   flash: new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})
 };
@@ -387,6 +407,41 @@ function torusZ(parent,radius,tube,x,y,z,material=MAT.steel,name='',arc=Math.PI*
   const geo=cachedGeometry(`t:${radius}:${tube}:${arc}`,()=>new THREE.TorusGeometry(radius,tube,8,28,arc));
   const m=new THREE.Mesh(geo,material);
   m.position.set(x,y,z); return add(parent,m,name);
+}
+function openCylZ(parent,radius,length,x,y,z,material,name='',seg=64){
+  const geo=new THREE.CylinderGeometry(radius,radius,length,seg,1,true);
+  const m=new THREE.Mesh(geo,material);
+  m.rotation.x=Math.PI/2; m.position.set(x,y,z); return add(parent,m,name);
+}
+function roundedRectMesh(parent,w,h,r,x,y,z,material,name=''){
+  const s=new THREE.Shape(), hw=w/2, hh=h/2;
+  s.moveTo(-hw+r,-hh); s.lineTo(hw-r,-hh); s.quadraticCurveTo(hw,-hh,hw,-hh+r);
+  s.lineTo(hw,hh-r); s.quadraticCurveTo(hw,hh,hw-r,hh);
+  s.lineTo(-hw+r,hh); s.quadraticCurveTo(-hw,hh,-hw,hh-r);
+  s.lineTo(-hw,-hh+r); s.quadraticCurveTo(-hw,-hh,-hw+r,-hh);
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s,10),material);
+  m.position.set(x,y,z); return add(parent,m,name);
+}
+function reticleTexture(kind){
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const x=c.getContext('2d'); x.clearRect(0,0,512,512);
+  x.strokeStyle='rgba(255,42,32,0.96)'; x.fillStyle='rgba(255,42,32,0.98)';
+  x.shadowColor='rgba(255,35,25,0.55)'; x.shadowBlur=5;
+  if(kind==='holo'){
+    x.lineWidth=7; x.beginPath(); x.arc(256,256,168,0,Math.PI*2); x.stroke();
+    x.lineWidth=8;
+    for(const [x1,y1,x2,y2] of [[256,58,256,104],[256,408,256,454],[58,256,104,256],[408,256,454,256]]){
+      x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y2); x.stroke();
+    }
+    x.beginPath(); x.arc(256,256,13,0,Math.PI*2); x.fill();
+  }else{
+    x.beginPath(); x.arc(256,256,42,0,Math.PI*2); x.fill();
+    x.shadowBlur=10; x.globalAlpha=0.30;
+    x.beginPath(); x.arc(256,256,68,0,Math.PI*2); x.fill();
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  return t;
 }
 function profile(parent,points,width,material,name='',bevel=0.0012,holes=[]){
   const shape=new THREE.Shape();
@@ -450,7 +505,6 @@ rifle.add(externalModel);
 register('external_m4a1',externalModel);
 const modelBase={magazine:null,charging:null,rearSight:null};
 let rearSightModel=null;
-let rearSightMaterials=[];
 
 function buildMuzzleFlash(){
   const flash=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.17,32,1,true),MAT.flash);
@@ -503,13 +557,110 @@ function buildFrontSightSupplement(){
     ear.position.x=side*0.0125;
   }
   box(g,0.028,0.005,0.008,0,0.034,-0.248,MAT.steelDark,'front_sight_crossbar_supplement',0.001);
-  box(g,0.0032,0.026,0.0032,0,0.049,-0.248,MAT.steelDark,'front_sight_post_supplement',0.00025);
+  box(g,0.0032,0.026,0.0032,0,0.049,-0.248,MAT.frontPost,'front_sight_post_supplement',0.00025);
   cylY(g,0.0052,0.004,0,0.037,-0.248,MAT.steel,'front_sight_post_flange_supplement',32);
+  return g;
+}
+function buildPicatinnyMount(g,z,length,name){
+  const shadow=box(g,0.046,0.0012,length+0.008,0,0.0362,z,MAT.contactShadow,name+'_contact_shadow',0.0004);
+  shadow.renderOrder=1;
+  box(g,0.036,0.009,length,0,0.0405,z,MAT.anodized,name+'_mount_base',0.0015);
+  box(g,0.010,0.016,length*0.82,-0.020,0.043,z,MAT.anodizedLight,name+'_mount_clamp_jaw',0.0012);
+  box(g,0.008,0.013,length*0.72,0.019,0.042,z,MAT.anodized,name+'_mount_fixed_jaw',0.0012);
+  for(const dz of [-length*0.30,length*0.30]){
+    cylX(g,0.0042,0.052,0,0.041,z+dz,MAT.steelDark,'',28);
+    screw(g,0.027,0.041,z+dz,0.0052,1);
+    box(g,0.018,0.004,0.006,0,0.0355,z+dz,MAT.steelDark,'',0.0006);
+  }
+}
+function buildRedDot(){
+  const g=new THREE.Group(); g.visible=false; rifle.add(g); register('red_dot_attachment',g);
+  const y=0.077, z=0.045;
+  buildPicatinnyMount(g,z,0.058,'red_dot');
+  // Riser and lower housing sit on the rail; optical center is on the sight line.
+  box(g,0.030,0.028,0.050,0,0.057,z,MAT.anodized,'red_dot_riser',0.002);
+  box(g,0.038,0.010,0.058,0,0.068,z,MAT.anodizedLight,'red_dot_lower_housing',0.002);
+  // Open tube: exterior, dark interior, front/rear rings, and coated lenses.
+  const tubeMat=MAT.anodized.clone(); tubeMat.side=THREE.DoubleSide;
+  openCylZ(g,0.0215,0.074,0,y,z,tubeMat,'red_dot_tube',72);
+  openCylZ(g,0.0192,0.070,0,y,z,MAT.opticInner,'red_dot_inner_tube',72);
+  torusZ(g,0.0215,0.0028,0,y,z-0.037,MAT.anodizedLight,'red_dot_front_ring');
+  torusZ(g,0.0215,0.0028,0,y,z+0.037,MAT.anodizedLight,'red_dot_rear_ring');
+  torusZ(g,0.0202,0.0008,0,y,z-0.034,MAT.steel,'red_dot_front_edge_wear');
+  torusZ(g,0.0202,0.0008,0,y,z+0.034,MAT.steel,'red_dot_rear_edge_wear');
+  const frontLens=new THREE.Mesh(new THREE.CircleGeometry(0.0188,56),MAT.opticLens);
+  frontLens.position.set(0,y,z-0.033); frontLens.rotation.y=Math.PI; frontLens.renderOrder=4;
+  g.add(frontLens); register('red_dot_front_lens',frontLens);
+  const rearLens=new THREE.Mesh(new THREE.CircleGeometry(0.0188,56),MAT.opticLens);
+  rearLens.position.set(0,y,z+0.033); rearLens.renderOrder=4;
+  g.add(rearLens); register('red_dot_rear_lens',rearLens);
+  // Adjustment turrets, battery cap, and small housing details.
+  knurled(g,0.0105,0.011,0,y+0.024,z+0.012,'y',MAT.anodizedLight);
+  cylY(g,0.0075,0.003,0,y+0.031,z+0.012,MAT.steelDark,'red_dot_elevation_cap',36);
+  box(g,0.0012,0.0012,0.008,0,y+0.0328,z+0.012,MAT.marking,'',0.0002);
+  knurled(g,0.0105,0.011,0.024,y,z+0.012,'x',MAT.anodizedLight);
+  cylX(g,0.0075,0.003,0.031,y,z+0.012,MAT.steelDark,'red_dot_windage_cap',36);
+  knurled(g,0.011,0.009,-0.023,y,z-0.010,'x',MAT.rubber);
+  cylX(g,0.006,0.003,-0.029,y,z-0.010,MAT.steelDark,'red_dot_battery_cap',32);
+  for(const side of [-1,1]) screw(g,side*0.020,0.066,z+0.020,0.0034,side);
+  const dotMat=new THREE.MeshBasicMaterial({map:reticleTexture('reddot'),transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,toneMapped:false});
+  const dot=new THREE.Mesh(new THREE.PlaneGeometry(0.013,0.013),dotMat);
+  dot.position.set(0,y,z+0.026); dot.renderOrder=6; g.add(dot); register('red_dot_reticle',dot);
+  const center=new THREE.Object3D(); center.position.set(0,y,z+0.026); g.add(center); register('red_dot_window_center',center);
+  g.userData={reticle:dot,windowCenter:center,reticleBase:dot.position.clone(),kind:'reddot'};
+  return g;
+}
+function buildHolo(){
+  const g=new THREE.Group(); g.visible=false; rifle.add(g); register('holo_attachment',g);
+  const y=0.078, z=0.032;
+  buildPicatinnyMount(g,z,0.078,'holo');
+  box(g,0.042,0.024,0.082,0,0.055,z,MAT.anodized,'holo_base',0.002);
+  // Protective hood: side plates, top bridge, and thick window frame.
+  for(const side of [-1,1]){
+    box(g,0.007,0.052,0.092,side*0.026,y,z,MAT.anodized,side<0?'holo_left_hood':'holo_right_hood',0.002);
+    box(g,0.002,0.044,0.084,side*0.030,y,z,MAT.anodizedLight,'',0.0008);
+    box(g,0.0015,0.034,0.068,side*0.0315,y,z,MAT.anodized,'',0.0006);
+    for(const dy of [-0.011,0,0.011]) box(g,0.0012,0.0016,0.058,side*0.0325,y+dy,z,MAT.recess,'',0.0003);
+    cylX(g,0.007,0.003,side*0.032,y-0.010,z-0.020,MAT.steelDark,'',32);
+    box(g,0.0012,0.008,0.0012,side*0.034,y-0.010,z-0.020,MAT.marking,'',0.0002);
+  }
+  box(g,0.059,0.008,0.092,0,y+0.028,z,MAT.anodized,'holo_top_hood',0.002);
+  box(g,0.059,0.009,0.092,0,y-0.027,z,MAT.anodized,'holo_lower_hood',0.002);
+  // Front and rear frames leave a real rectangular window opening.
+  for(const fz of [z-0.041,z+0.041]){
+    box(g,0.052,0.009,0.006,0,y+0.0215,fz,MAT.anodizedLight,'',0.0012);
+    box(g,0.052,0.009,0.006,0,y-0.0215,fz,MAT.anodizedLight,'',0.0012);
+    box(g,0.009,0.052,0.006,-0.0215,y,fz,MAT.anodizedLight,'',0.0012);
+    box(g,0.009,0.052,0.006,0.0215,y,fz,MAT.anodizedLight,'',0.0012);
+  }
+  const frontLens=roundedRectMesh(g,0.036,0.036,0.005,0,y,z-0.036,MAT.opticLens,'holo_front_lens');
+  frontLens.rotation.y=Math.PI; frontLens.renderOrder=4;
+  const rearLens=roundedRectMesh(g,0.036,0.036,0.005,0,y,z+0.036,MAT.opticLens,'holo_rear_lens');
+  rearLens.renderOrder=4;
+  // Battery cap, brightness knob, rear buttons, and adjustment screws.
+  cylZ(g,0.013,0.014,0,0.057,z-0.052,MAT.rubber,'holo_battery_cap',44);
+  torusZ(g,0.013,0.0016,0,0.057,z-0.059,MAT.steelDark,'holo_battery_cap_ring');
+  knurled(g,0.010,0.010,0.033,y-0.012,z+0.018,'x',MAT.rubber);
+  cylX(g,0.006,0.003,0.039,y-0.012,z+0.018,MAT.steelDark,'holo_brightness_knob',32);
+  for(const dx of [-0.011,0.011]){
+    box(g,0.014,0.007,0.004,dx,y-0.020,z+0.047,MAT.rubber,'',0.001);
+    box(g,0.006,0.0012,0.001,dx,y-0.020,z+0.0495,MAT.marking,'',0.0002);
+  }
+  screw(g,0.034,y+0.014,z-0.018,0.0042,1);
+  screw(g,0.034,y+0.014,z+0.018,0.0042,1);
+  screw(g,-0.034,y+0.014,z+0.010,0.0042,-1);
+  const retMat=new THREE.MeshBasicMaterial({map:reticleTexture('holo'),transparent:true,depthWrite:false,depthTest:true,side:THREE.DoubleSide,toneMapped:false});
+  const reticleMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.041,0.041),retMat);
+  reticleMesh.position.set(0,y,z+0.026); reticleMesh.renderOrder=6; g.add(reticleMesh); register('holo_reticle',reticleMesh);
+  const center=new THREE.Object3D(); center.position.set(0,y,z+0.026); g.add(center); register('holo_window_center',center);
+  g.userData={reticle:reticleMesh,windowCenter:center,reticleBase:reticleMesh.position.clone(),kind:'holo'};
   return g;
 }
 buildMuzzleFlash();
 buildFrontSightSupplement();
 const scopeModel=buildScope();
+const redDotModel=buildRedDot();
+const holoModel=buildHolo();
 function mergeStaticMeshes(root,excluded=new Set()){
   root.updateMatrixWorld(true);
   const rootInverse=new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -562,6 +713,13 @@ async function loadExternalModel(){
       obj.frustumCulled=false;
       const materials=Array.isArray(obj.material)?obj.material:[obj.material];
       materials.forEach(material=>{
+        // Senjata logam/polimer harus solid. GLB tidak memakai alphaMode,
+        // tetapi normalisasi ini mencegah material atau tekstur alpha membuat
+        // body, magasin, stock, atau rear sight terlihat tembus di canvas.
+        material.transparent=false;
+        material.opacity=1;
+        material.depthWrite=true;
+        material.alphaTest=0;
         if('envMapIntensity' in material) material.envMapIntensity=0.72;
         const maps=[material.map,material.normalMap,material.roughnessMap,material.metalnessMap,material.aoMap];
         maps.forEach(map=>{ if(map) map.anisotropy=renderer.capabilities.getMaxAnisotropy(); });
@@ -574,15 +732,18 @@ async function loadExternalModel(){
   register('rear_iron_sight',named.RearIronSight);
   register('muzzle_socket',named.MuzzleSocket);
   register('ejection_port',named.EjectionPort);
-  named.RearIronSight.position.y-=0.008;
+  named.RearIronSight.position.y-=0.022;
   rearSightModel=named.RearIronSight;
-  rearSightMaterials=[];
   rearSightModel.traverse(obj=>{
     if(obj.isMesh){
       obj.material=obj.material.clone();
-      obj.material.transparent=true;
-      obj.renderOrder=3;
-      rearSightMaterials.push(obj.material);
+      obj.material.transparent=false;
+      obj.material.opacity=1;
+      obj.material.depthWrite=true;
+      obj.material.alphaTest=0;
+      if(obj.material.color) obj.material.color.multiplyScalar(0.72);
+      if('envMapIntensity' in obj.material) obj.material.envMapIntensity=0.42;
+      obj.renderOrder=0;
     }
   });
   modelBase.magazine={position:named.Magazine.position.clone(),rotation:named.Magazine.rotation.clone()};
@@ -909,6 +1070,29 @@ function tracerStats(){
     speed:TRACER_SPEED
   };
 }
+function weaponMaterialAudit(){
+  const rows=[];
+  const seen=new Set();
+  const visit=(root,label)=>{
+    root?.traverse(obj=>{
+      if(!obj.isMesh) return;
+      const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+      materials.forEach(material=>{
+        if(!material||seen.has(material)) return;
+        seen.add(material);
+        rows.push({label,mesh:obj.name||'(tanpa nama)',material:material.name||material.type,
+          transparent:material.transparent,opacity:material.opacity,depthWrite:material.depthWrite,
+          alphaTest:material.alphaTest||0,hasMap:Boolean(material.map)});
+      });
+    });
+  };
+  visit(externalModel,'external_m4a1');
+  visit(parts.front_sight_supplement,'front_sight_supplement');
+  visit(redDotModel,'red_dot');
+  visit(holoModel,'holo');
+  visit(scopeModel,'scope');
+  return rows;
+}
 function showMessage(text,ms=1300){
   $('message').textContent=text; $('message').style.opacity='1';
   state.messageUntil=performance.now()+ms;
@@ -918,8 +1102,16 @@ function updateHud(){
   $('timeVal').textContent=Math.max(0,Math.ceil(state.time));
   $('ammoVal').textContent=state.ammo;
   if(state.target) $('rangeVal').textContent=`${state.target.range} m`;
-  $('opticBtn').classList.toggle('active',state.scope);
-  $('opticBtn').setAttribute('aria-pressed',String(state.scope));
+  const opticLabels={iron:'IRON',reddot:'RED DOT',holo:'HOLO',scope:'SCOPE'};
+  $('opticBtn').textContent=`OPTIC: ${opticLabels[state.optic]}`;
+  $('opticBtn').classList.toggle('active',state.opticSheetOpen);
+  $('opticBtn').setAttribute('aria-expanded',String(state.opticSheetOpen));
+  document.querySelectorAll('[data-optic]').forEach(btn=>{
+    const active=btn.dataset.optic===state.optic;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-pressed',String(active));
+  });
+  $('opticSheet').classList.toggle('show',state.opticSheetOpen&&state.started&&!state.inspect);
   $('adsBtn').setAttribute('aria-pressed',String(state.ads));
   $('zoomVal').textContent=`${state.zoom.toFixed(1)}x`;
   $('zoomChip').textContent=`${state.zoom.toFixed(1)}x`;
@@ -995,7 +1187,7 @@ function playClick(){
 }
 function fire(now=performance.now()){
   if(!state.started||state.inspect||state.roundOver) return;
-  state.scopeSettingsOpen=false;
+  state.scopeSettingsOpen=false; state.opticSheetOpen=false;
   if(now-state.lastShot<92) return;
   if(now<state.reloadUntil) return;
   if(state.ammo<=0){ playBuffer('dry',0.5); showMessage('Magasin kosong. Reload.'); state.firing=false; return; }
@@ -1071,27 +1263,46 @@ function setZoom(value){
 }
 function setScopeSettings(open){
   state.scopeSettingsOpen=!!open&&state.scope&&state.started&&!state.inspect;
-  if(state.scopeSettingsOpen) state.menuOpen=false;
+  if(state.scopeSettingsOpen){state.menuOpen=false;state.opticSheetOpen=false;}
   updateHud();
 }
 function setAds(value){
   const next=!!value;
   if(next!==state.ads&&state.started) playBuffer(next?'adsIn':'adsOut',0.35);
-  state.ads=next; state.scopeSettingsOpen=false;
+  state.ads=next; state.scopeSettingsOpen=false; state.opticSheetOpen=false;
   $('adsBtn').classList.toggle('active',state.ads); updateHud();
 }
-function setScope(value){
-  state.scope=!!value;
-  state.scopeSettingsOpen=false;
-  scopeModel.visible=state.scope;
-  if(rearSightModel) rearSightModel.visible=!state.scope;
-  if(state.scope) setAds(true);
-  playClick();
-  showMessage(state.scope?'Scope terpasang':'Scope dilepas. Iron sight aktif.');
+function applyOpticVisibility(){
+  scopeModel.visible=state.optic==='scope';
+  redDotModel.visible=state.optic==='reddot';
+  holoModel.visible=state.optic==='holo';
+  if(rearSightModel) rearSightModel.visible=state.optic==='iron';
+  if(parts.front_sight_supplement) parts.front_sight_supplement.visible=state.optic==='iron';
+}
+function setOptic(value,announce=true){
+  const next=['iron','reddot','holo','scope'].includes(value)?value:'iron';
+  state.optic=next;
+  state.scope=next==='scope';
+  state.scopeSettingsOpen=false; state.opticSheetOpen=false;
+  if(!state.scope) state.scopeAmount=0;
+  applyOpticVisibility();
+  if(announce){
+    playClick();
+    const messages={
+      iron:'Iron sight aktif.',
+      reddot:'Red dot terpasang. Pasin dot ke target.',
+      holo:'Holo sight terpasang. Pasin reticle ke target.',
+      scope:'Scope terpasang.'
+    };
+    showMessage(messages[next]);
+  }
   updateHud();
 }
+function setScope(value){
+  setOptic(value?'scope':'iron');
+}
 function setInspect(value,view='side'){
-  state.inspect=!!value; state.inspectView=view; state.scopeSettingsOpen=false;
+  state.inspect=!!value; state.inspectView=view; state.scopeSettingsOpen=false; state.opticSheetOpen=false;
   if(state.inspect){
     state.firing=false; setAds(false);
     if(view==='side'){state.inspectYaw=1.42;state.inspectPitch=0.08;state.inspectDist=0.98;}
@@ -1251,8 +1462,13 @@ function beginGame(message){
 }
 $('cameraBtn').addEventListener('click',startCamera);
 $('demoBtn').addEventListener('click',startDemo);
-$('opticBtn').addEventListener('click',()=>setScope(!state.scope));
-$('menuBtn').addEventListener('click',()=>{state.menuOpen=!state.menuOpen;if(state.menuOpen)state.scopeSettingsOpen=false;updateHud();});
+$('opticBtn').addEventListener('click',()=>{
+  state.opticSheetOpen=!state.opticSheetOpen;
+  if(state.opticSheetOpen){state.menuOpen=false;state.scopeSettingsOpen=false;}
+  updateHud();
+});
+document.querySelectorAll('[data-optic]').forEach(btn=>btn.addEventListener('click',()=>setOptic(btn.dataset.optic)));
+$('menuBtn').addEventListener('click',()=>{state.menuOpen=!state.menuOpen;if(state.menuOpen){state.scopeSettingsOpen=false;state.opticSheetOpen=false;}updateHud();});
 $('scopeSetBtn').addEventListener('click',()=>setScopeSettings(!state.scopeSettingsOpen));
 $('closeScopeSheet').addEventListener('click',()=>setScopeSettings(false));
 $('zoomInBtn').addEventListener('click',()=>setZoom(state.zoom+0.5));
@@ -1314,10 +1530,11 @@ function pointerDistance(){
   return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
 }
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,input,a,.startCard,#menuSheet,#scopeSheet,#creditsPanel')) return;
+  if(e.target.closest('button,input,a,.startCard,#menuSheet,#opticSheet,#scopeSheet,#creditsPanel')) return;
   e.preventDefault();
   window.getSelection()?.removeAllRanges();
   if(state.scopeSettingsOpen) setScopeSettings(false);
+  if(state.opticSheetOpen){state.opticSheetOpen=false;updateHud();}
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{stage.setPointerCapture(e.pointerId);}catch{}
   if(state.scope&&activePointers.size===2){
@@ -1364,11 +1581,14 @@ addEventListener('keydown',e=>{
   if(k===' '){e.preventDefault();state.firing=true;fire();}
   if(k==='shift') setAds(true);
   if(k==='r') reload();
-  if(k==='o') setScope(!state.scope);
+  if(k==='o'){
+    const order=['iron','reddot','holo','scope'];
+    setOptic(order[(order.indexOf(state.optic)+1)%order.length]);
+  }
   if(k==='i') setInspect(!state.inspect,'side');
   if(k==='c') calibrate();
   if(k==='b') state.breath=true;
-  if(k==='escape'){state.menuOpen=false;state.scopeSettingsOpen=false;$('creditsPanel').classList.remove('show');updateHud();}
+  if(k==='escape'){state.menuOpen=false;state.opticSheetOpen=false;state.scopeSettingsOpen=false;$('creditsPanel').classList.remove('show');updateHud();}
 });
 addEventListener('keyup',e=>{
   const k=e.key.toLowerCase(); keys.delete(k);
@@ -1377,6 +1597,48 @@ addEventListener('keyup',e=>{
   if(k==='b') state.breath=false;
 });
 
+function updateCollimatedReticle(sway){
+  const model=state.optic==='reddot'?redDotModel:state.optic==='holo'?holoModel:null;
+  if(!model){
+    state.opticWindowNdc=null; state.opticReticleNdc=null; state.opticReticleLocal=null;
+    state.opticResidualParallax=0;
+    return;
+  }
+  rig.updateMatrixWorld(true);
+  const {reticle:reticleMesh,windowCenter,reticleBase,kind}=model.userData;
+  const windowWorld=windowCenter.getWorldPosition(new THREE.Vector3());
+  const range=state.target?.range||100;
+  const rangeT=clamp((range-25)/75,0,1);
+  const baseResidual=kind==='holo'?lerp(0.018,0.002,rangeT):lerp(0.050,0.012,rangeT);
+  const extreme=clamp((state.alignment-1.2)/1.2,0,1)*(kind==='holo'?0.010:0.025);
+  const residual=baseResidual+extreme;
+  state.opticResidualParallax=residual;
+  // Collimated reticle menunjuk arah bore/zero. Housing dan window bergerak
+  // mengikuti misalignment, sedangkan titik reticle tetap pada arah dunia yang
+  // sama. Residual parallax kecil hanya menggesernya sangat sedikit.
+  const desiredYaw=(state.weaponYaw+sway.yaw)*(1+residual);
+  const desiredPitch=(state.weaponPitch+sway.pitch)*(1+residual);
+  const dist=Math.max(0.05,Math.abs(windowWorld.z));
+  const desiredWorld=new THREE.Vector3(
+    Math.tan(deg(desiredYaw))*dist,
+    Math.tan(deg(desiredPitch))*dist,
+    windowWorld.z
+  );
+  const desiredLocal=model.worldToLocal(desiredWorld.clone());
+  const maxOffset=kind==='holo'?0.011:0.009;
+  const offset=new THREE.Vector3(
+    clamp(desiredLocal.x-reticleBase.x,-maxOffset,maxOffset),
+    clamp(desiredLocal.y-reticleBase.y,-maxOffset,maxOffset),
+    0
+  );
+  reticleMesh.position.copy(reticleBase).addScaledVector(offset,state.adsAmount);
+  state.opticReticleLocal={x:reticleMesh.position.x-reticleBase.x,y:reticleMesh.position.y-reticleBase.y};
+  rig.updateMatrixWorld(true);
+  const windowNdc=windowCenter.getWorldPosition(new THREE.Vector3()).project(camera);
+  const reticleNdc=reticleMesh.getWorldPosition(new THREE.Vector3()).project(camera);
+  state.opticWindowNdc={x:windowNdc.x,y:windowNdc.y};
+  state.opticReticleNdc={x:reticleNdc.x,y:reticleNdc.y};
+}
 function updateWeaponTransform(now,dt){
   const sway=getSway(now);
   state.adsAmount=lerp(state.adsAmount,state.ads?1:0,1-Math.exp(-dt*9));
@@ -1386,7 +1648,13 @@ function updateWeaponTransform(now,dt){
   const ads=state.adsAmount;
   const portrait=camera.aspect<0.85;
   const hipPos=new THREE.Vector3(portrait?0.135:0.175,portrait?-0.195:-0.205,-0.66);
-  const adsPos=new THREE.Vector3(0,state.scope?-0.078:-SIGHT_Y,state.scope?-0.52:(portrait?-0.44:-0.405));
+  const adsConfig={
+    iron:{y:-0.068,z:portrait?-0.35:-0.31,fov:portrait?42:34},
+    reddot:{y:-0.077,z:portrait?-0.40:-0.36,fov:portrait?44:38},
+    holo:{y:-0.078,z:portrait?-0.42:-0.38,fov:portrait?45:40},
+    scope:{y:-0.078,z:-0.52,fov:34}
+  }[state.optic];
+  const adsPos=new THREE.Vector3(0,adsConfig.y,adsConfig.z);
   const pos=hipPos.lerp(adsPos,ads);
   // Di ADS posisi mengompensasi rotasi di rear sight: aperture relatif stabil
   // di depan mata, front post yang bergeser. Di hip seluruh senjata ikut lag.
@@ -1400,8 +1668,6 @@ function updateWeaponTransform(now,dt){
     lerp(0.31,0,ads)-deg(state.weaponYaw+sway.yaw)*0.88,
     lerp(-0.055,0,ads)+deg(state.weaponRoll+sway.roll)*0.72
   );
-  const rearOpacity=state.scope?1:lerp(1,0.58,ads);
-  rearSightMaterials.forEach(material=>{material.opacity=rearOpacity;material.depthWrite=rearOpacity>0.98;});
   const reloadElapsed=now<state.reloadUntil?1-(state.reloadUntil-now)/1500:1;
   const magP=now<state.reloadUntil?Math.sin(clamp(reloadElapsed/0.72,0,1)*Math.PI):0;
   const chargeP=now<state.reloadUntil?Math.sin(clamp((reloadElapsed-0.72)/0.28,0,1)*Math.PI):0;
@@ -1428,9 +1694,11 @@ function updateWeaponTransform(now,dt){
     shell.rotation.x+=dt*18; shell.rotation.z+=dt*13;
     if(shell.position.y<-0.45) shell.visible=false;
   }
-  camera.fov=lerp(portrait?62:54,state.scope?34:(portrait?42:30),ads);
+  camera.fov=lerp(portrait?62:54,adsConfig.fov,ads);
   camera.updateProjectionMatrix();
-  scopeModel.visible=state.scope&&state.adsAmount<0.62;
+  applyOpticVisibility();
+  if(state.scope) scopeModel.visible=state.adsAmount<0.62;
+  updateCollimatedReticle(sway);
   rifle.visible=!(state.scope&&state.scopeAmount>0.70);
   const shade=$('scopeShade');
   shade.style.opacity=state.scopeAmount;
@@ -1457,9 +1725,7 @@ function updateInspectCamera(){
   keyLight.position.set(camera.position.x-0.7,1.15,camera.position.z+0.55);
   rimLight.position.set(-camera.position.x,0.55,-camera.position.z-0.5);
   rifle.visible=true;
-  scopeModel.visible=state.scope;
-  if(rearSightModel) rearSightModel.visible=!state.scope;
-  rearSightMaterials.forEach(material=>{material.opacity=1;material.depthWrite=true;});
+  applyOpticVisibility();
   parts.muzzle_flash.visible=false; MAT.flash.opacity=0; muzzleLight.intensity=0;
   tracerGroup.visible=false;
   camera.fov=40; camera.updateProjectionMatrix();
@@ -1527,6 +1793,10 @@ async function applyQueryMode(){
       setZoom(params.get('zoom')||4);
       setScope(true); setAds(true);
     }
+    if(params.get('optic')) setOptic(params.get('optic'),false);
+    if(view==='reddot'||view==='holo'){
+      setOptic(view,false); setAds(true);
+    }
     if(params.get('targetYaw')) state.target.yaw=Number(params.get('targetYaw'));
     if(params.get('targetPitch')) state.target.pitch=Number(params.get('targetPitch'));
     if(params.get('range')) state.target.range=Number(params.get('range'));
@@ -1534,7 +1804,7 @@ async function applyQueryMode(){
   }
 }
 applyQueryMode();
-window.__sim={state,parts,rifle,rig,externalModel,scopeModel,rearSightModel:()=>rearSightModel,carryHandle:null,renderer,scene,camera,setAds,setScope,setInspect,setZoom,setScopeSettings,fire,reload,spawnTarget,startDemo,calibrate,bulletDrop,loadExternalModel,updateWeaponTransform,updateWeaponDynamics,resetWeaponAlignment,spawnTracer,updateTracers,tracerStats,tracers,impacts,orientationQuat,relativeAim,requestOrientation,ensureAudio,audioState,audioBuffers:()=>audioBuffers,gyro};
+window.__sim={state,parts,rifle,rig,externalModel,scopeModel,redDotModel,holoModel,rearSightModel:()=>rearSightModel,carryHandle:null,renderer,scene,camera,setAds,setOptic,setScope,applyOpticVisibility,setInspect,setZoom,setScopeSettings,fire,reload,spawnTarget,startDemo,calibrate,bulletDrop,loadExternalModel,updateWeaponTransform,updateWeaponDynamics,resetWeaponAlignment,spawnTracer,updateTracers,tracerStats,weaponMaterialAudit,tracers,impacts,orientationQuat,relativeAim,requestOrientation,ensureAudio,audioState,audioBuffers:()=>audioBuffers,gyro};
 window.__simReady=false;
 </script>
 </body>

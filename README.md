@@ -1,6 +1,6 @@
 # Iron Sight Range
 
-Prototipe web simulasi aiming AR-15/M4 dengan kamera HP sebagai latar. Iron sight adalah sistem utama. Scope adalah attachment 1x sampai 8x yang bisa dipasang dan dilepas.
+Prototipe web simulasi aiming AR-15/M4 dengan kamera HP sebagai latar. Iron sight adalah default. Attachment optic generik yang tersedia adalah red dot 1x, holographic sight 1x, dan scope 1x sampai 8x. Hanya satu optic aktif pada satu waktu.
 
 ## Menjalankan
 
@@ -21,6 +21,8 @@ Mode demo untuk pengujian tanpa kamera:
 http://localhost:8080/?demo=1&view=ads
 http://localhost:8080/?demo=1&view=inspect
 http://localhost:8080/?demo=1&view=scope&zoom=4
+http://localhost:8080/?demo=1&view=reddot
+http://localhost:8080/?demo=1&view=holo
 ```
 
 ## Kontrol
@@ -32,11 +34,12 @@ Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci ori
 - FIRE: tembak. Tahan untuk auto.
 - ADS: masuk atau keluar sight picture.
 - RELOAD: ganti magasin.
-- SCOPE: pasang atau lepas scope. Saat scope aktif, zoom diatur dengan tombol + dan - di tepi kiri atau pinch dua jari. Panel setting tidak tampil permanen.
-- SET: membuka sheet sementara untuk zoom, parallax, dan turret. Sheet tertutup lewat tombol Tutup, Escape, tap di luar, FIRE, atau ADS.
+- OPTIC: membuka sheet pilihan IRON, RED DOT, HOLO, dan SCOPE. Label tombol menunjukkan optic aktif. Sheet tertutup setelah memilih, lewat Escape, tap di luar, FIRE, atau ADS.
+- Saat scope aktif, zoom diatur dengan tombol + dan - di tepi kiri atau pinch dua jari. Panel setting tidak tampil permanen.
+- SET: membuka sheet sementara untuk zoom, parallax, dan turret scope. Sheet tertutup lewat tombol Tutup, Escape, tap di luar, FIRE, atau ADS.
 - NAPAS: tahan untuk mengurangi sway selama stamina tersedia.
 - MENU: aktifkan gyro, kalibrasi, inspect model, dan credits.
-- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O scope, I inspect, C kalibrasi, B tahan napas, Escape menutup menu dan setting scope.
+- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O ganti optic, I inspect, C kalibrasi, B tahan napas, Escape menutup menu, pilihan optic, dan setting scope.
 
 ## Gyroscope
 
@@ -45,6 +48,8 @@ Orientasi dihitung dari quaternion perangkat relatif terhadap pose kalibrasi, de
 Status gyro tampil di layar awal dan menu: aktif, menunggu, ditolak, atau tidak ada data. Android dan Brave tidak mempunyai `requestPermission` seperti iOS. Bila event tidak datang, browser mungkin memblokir sensor gerak. Dalam keadaan itu drag tetap bisa dipakai dan memberi lag alignment yang sama. Kalibrasi hanya memakai event valid terakhir, lalu mereset arah pandang dan alignment senjata.
 
 Arah tembakan berasal dari bore senjata saat FIRE, bukan selalu tengah layar. Recoil mengganggu alignment, tahan napas mengurangi sway dan mempercepat settle, dan scope reticle serta eye shadow bergeser mengikuti misalignment.
+
+Reticle red dot dan holo adalah proyeksi collimated yang menunjuk arah bore/zero. Saat housing dan window bergeser karena misalignment, reticle tampak berpindah di dalam window tetapi tetap menunjuk titik dunia yang sama. Reticle tidak terkunci di tengah window dan tidak terkunci di tengah layar. Jadi tembakan tetap mengenai target bila reticle sudah berada di target walaupun posisinya tidak di tengah window, selain pengaruh drop dan sway saat peluru keluar. Parallax residual dibuat sangat kecil pada jarak dekat dan eye angle ekstrem, lalu hampir hilang pada 25 sampai 100 m. Residual red dot sedikit lebih terasa daripada holo.
 
 ## Audio
 
@@ -63,7 +68,7 @@ Hasilnya `iron-sight-range-standalone.html`: Three.js dari CDN jsDelivr versi 0.
 
 ## Model dan credits
 
-Model senjata utama adalah “M4A1” oleh Firewarden dari Sketchfab, berlisensi CC BY 4.0. File berasal dari repo cktang88/3d-fps, yang menyatakan model first-person dimodifikasi dan AO dibakar. Integrasi ini mengubah skala menjadi 0,5, menyembunyikan arms, mengatur pivot dari socket, menganimasikan magasin dan charging handle, serta menambahkan scope attachment dan gameplay.
+Model senjata utama adalah “M4A1” oleh Firewarden dari Sketchfab, berlisensi CC BY 4.0. File berasal dari repo cktang88/3d-fps, yang menyatakan model first-person dimodifikasi dan AO dibakar. Integrasi ini mengubah skala menjadi 0,5, menyembunyikan arms, mengatur pivot dari socket, menganimasikan magasin dan charging handle, serta menambahkan attachment optic generik dan gameplay.
 
 - Sketchfab: https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6
 - Lisensi: https://creativecommons.org/licenses/by/4.0/
@@ -74,6 +79,6 @@ Atribusi juga tampil pada layar awal dan tombol CREDITS di UI. Jangan hapus atri
 
 ## Batas
 
-Model eksternal ini high-detail dan jauh lebih akurat secara visual daripada model parametrik sebelumnya, tetapi bukan replika manufaktur identik dan bukan CAD produksi. Scope adalah attachment generik.
+Model eksternal ini high-detail dan jauh lebih akurat secara visual daripada model parametrik sebelumnya, tetapi bukan replika manufaktur identik dan bukan CAD produksi. Red dot, holo, dan scope adalah attachment generik prosedural, bukan replika merek atau model tertentu.
 
 Target virtual dan tracer memakai arah relatif terhadap kalibrasi, bukan AR world tracking. Tracer adalah overlay 3D relatif arah pandang. Zoom scope adalah crop digital dari feed kamera, jadi ketajamannya dibatasi kamera HP.
