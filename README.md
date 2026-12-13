@@ -31,10 +31,11 @@ Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci ori
 - FIRE: tembak. Tahan untuk auto.
 - ADS: masuk atau keluar sight picture.
 - RELOAD: ganti magasin.
-- SCOPE: pasang atau lepas scope. Kontrol zoom, parallax, dan turret hanya tampil saat scope aktif.
+- SCOPE: pasang atau lepas scope. Saat scope aktif, zoom diatur dengan tombol + dan - di tepi kiri atau pinch dua jari. Panel setting tidak tampil permanen.
+- SET: membuka sheet sementara untuk zoom, parallax, dan turret. Sheet tertutup lewat tombol Tutup, Escape, tap di luar, FIRE, atau ADS.
 - NAPAS: tahan untuk mengurangi sway selama stamina tersedia.
 - MENU: aktifkan gyro, kalibrasi, inspect model, dan credits.
-- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O scope, I inspect, C kalibrasi, B tahan napas, Escape menutup menu.
+- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O scope, I inspect, C kalibrasi, B tahan napas, Escape menutup menu dan setting scope.
 
 ## Gyroscope
 

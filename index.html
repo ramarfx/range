@@ -17,7 +17,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070908;col
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;overscroll-behavior:none}
 button,input{font:inherit}
 button{cursor:pointer}
-#stage{position:fixed;inset:0;overflow:hidden;background:#202820}
+#stage{position:fixed;inset:0;overflow:hidden;background:#202820;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage button,#stage .hud,#stage label,#stage output{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#creditsPanel,#creditsPanel p,#creditsPanel a{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 #demoBg,#cameraFeed,#targetCanvas,#glCanvas{position:absolute;inset:0;width:100%;height:100%}
 #demoBg{z-index:0}
 #cameraFeed{z-index:1;object-fit:cover;opacity:0;transform-origin:50% 50%;will-change:transform,filter}
@@ -53,16 +56,30 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
   border:3px solid #f0bd72;background:rgba(143,47,36,.92);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #fireBtn:active,#fireBtn.active{background:#b53a2b;transform:scale(.97)}
 #adsBtn{min-width:64px;min-height:56px}
-#bottomPanel{left:50%;transform:translateX(-50%);bottom:calc(8px + var(--safe-b));width:min(390px,calc(100vw - 350px));
-  background:rgba(10,14,11,.82);border:1px solid rgba(242,240,232,.2);border-radius:12px;padding:6px 12px;display:none}
-#bottomPanel.show{display:block}
-.panelRow{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:8px;margin:2px 0}
+/* Scope bersih: zoom ringkas di tepi kiri, setting hanya sheet sementara. */
+#scopeTools{left:calc(10px + var(--safe-l));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px;align-items:stretch}
+#scopeTools.show{display:flex}
+#scopeTools button{width:52px;height:48px;border:1px solid rgba(242,240,232,.3);background:rgba(10,14,11,.72);color:var(--ink);
+  border-radius:10px;font-weight:900;font-size:18px;padding:0}
+#scopeTools button:active,#scopeTools button.active{border-color:var(--amber);background:rgba(58,68,60,.94)}
+#scopeTools #scopeSetBtn{font-size:11px;letter-spacing:.08em}
+#zoomChip{min-height:28px;display:flex;align-items:center;justify-content:center;padding:3px 4px;border-radius:8px;
+  background:rgba(8,11,9,.62);border:1px solid rgba(242,240,232,.16);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+#scopeSheet{position:absolute;z-index:43;left:calc(10px + var(--safe-l));bottom:calc(66px + var(--safe-b));
+  width:min(284px,calc(100vw - 20px));max-height:calc(100dvh - 86px);overflow:auto;
+  background:rgba(10,14,11,.97);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
+#scopeSheet.show{display:block}
+.sheetHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheetHead h2{margin:0;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.sheetHead button{min-width:64px;min-height:44px;border:1px solid rgba(242,240,232,.28);background:#1b231d;color:var(--ink);border-radius:9px;font-weight:800}
+.panelRow{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:8px;margin:4px 0}
 .panelRow label{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .panelRow output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px}
-input[type=range]{width:100%;accent-color:var(--amber);height:32px}
-.turretRow{display:flex;gap:6px;align-items:center;margin-top:2px}
-#turretVal{white-space:nowrap;font-size:12px}
-.turretRow span{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:auto}
+input[type=range]{width:100%;accent-color:var(--amber);height:44px;touch-action:pan-x}
+.turretHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.turretHead span{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+#turretVal{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+.turretGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .mini{min-width:48px;min-height:44px;border:1px solid rgba(242,240,232,.28);background:rgba(27,35,29,.9);color:var(--ink);border-radius:8px;font-weight:800;font-size:12px}
 .mini:active{border-color:var(--amber);background:#2a332a}
 #staminaWrap{left:calc(12px + var(--safe-l));bottom:calc(66px + var(--safe-b));width:112px;height:4px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
@@ -110,7 +127,6 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
 #rotateOverlay p{color:var(--muted);line-height:1.5;margin:0;font-size:14px}
 .hidden{display:none!important}
 @media (max-width:760px) and (orientation:landscape){
-  #bottomPanel{width:min(400px,calc(100vw - 320px))}
   #fireBtn{width:76px;height:76px}
   .startCard{padding:14px}h1{font-size:32px}
 }
@@ -170,13 +186,24 @@ h1{margin:5px 0 6px;font-size:clamp(30px,6vw,44px);line-height:.98;letter-spacin
     </div>
   </div>
 
-  <section class="hud" id="bottomPanel" aria-label="Kontrol scope">
+  <nav class="hud" id="scopeTools" aria-label="Zoom scope">
+    <button type="button" id="zoomInBtn" aria-label="Zoom scope masuk">+</button>
+    <output id="zoomChip" aria-label="Nilai zoom scope">4.0x</output>
+    <button type="button" id="zoomOutBtn" aria-label="Zoom scope keluar">-</button>
+    <button type="button" id="scopeSetBtn" aria-label="Pengaturan scope" aria-haspopup="true" aria-expanded="false">SET</button>
+  </nav>
+
+  <section id="scopeSheet" aria-label="Pengaturan scope">
+    <div class="sheetHead">
+      <h2>Setting scope</h2>
+      <button type="button" id="closeScopeSheet">Tutup</button>
+    </div>
     <div class="panelRow"><label for="zoomRange">Zoom</label><input id="zoomRange" type="range" min="1" max="8" step="0.1" value="4"><output id="zoomVal">4.0x</output></div>
     <div class="panelRow"><label for="focusRange">Parallax</label><input id="focusRange" type="range" min="25" max="400" step="5" value="100"><output id="focusVal">100 m</output></div>
-    <div class="turretRow"><span>Turret mil</span>
-      <button class="mini" data-turret="wind,-0.1">W-</button><button class="mini" data-turret="wind,0.1">W+</button>
-      <button class="mini" data-turret="elev,-0.1">E-</button><button class="mini" data-turret="elev,0.1">E+</button>
-      <b id="turretVal">W 0.0 / E 0.0</b>
+    <div class="turretHead"><span>Turret mil</span><b id="turretVal">W 0.0 / E 0.0</b></div>
+    <div class="turretGrid">
+      <button type="button" class="mini" data-turret="wind,-0.1">W-</button><button type="button" class="mini" data-turret="wind,0.1">W+</button>
+      <button type="button" class="mini" data-turret="elev,-0.1">E-</button><button type="button" class="mini" data-turret="elev,0.1">E+</button>
     </div>
   </section>
   <div class="hud" id="staminaWrap"><div id="stamina"></div></div>
@@ -232,7 +259,7 @@ const state = {
   ads:false, adsAmount:0, scope:false, scopeAmount:0, zoom:4, focus:100,
   score:0, shots:0, hits:0, ammo:30, time:90, roundOver:false,
   aimYaw:0, aimPitch:0, dragYaw:0, dragPitch:0, orientYaw:0, orientPitch:0, cant:0,
-  gyroStatus:'idle', gyroEvents:0, gyroLastAt:0, gyroCalibrated:false, menuOpen:false,
+  gyroStatus:'idle', gyroEvents:0, gyroLastAt:0, gyroCalibrated:false, menuOpen:false, scopeSettingsOpen:false,
   breath:false, stamina:1, recoil:0, recoilVel:0, lastShot:0, firing:false,
   reloadUntil:0, turretWind:0, turretElev:0, target:null, targetBorn:0,
   inspectYaw:1.42, inspectPitch:0.08, inspectDist:1.02,
@@ -710,9 +737,14 @@ function updateHud(){
   $('opticBtn').setAttribute('aria-pressed',String(state.scope));
   $('adsBtn').setAttribute('aria-pressed',String(state.ads));
   $('zoomVal').textContent=`${state.zoom.toFixed(1)}x`;
+  $('zoomChip').textContent=`${state.zoom.toFixed(1)}x`;
   $('focusVal').textContent=`${state.focus} m`;
   $('turretVal').textContent=`W ${state.turretWind.toFixed(1)} / E ${state.turretElev.toFixed(1)}`;
-  $('bottomPanel').classList.toggle('show',state.scope&&!state.inspect&&state.started);
+  const scopeHud=state.scope&&!state.inspect&&state.started;
+  $('scopeTools').classList.toggle('show',scopeHud);
+  $('scopeSheet').classList.toggle('show',scopeHud&&state.scopeSettingsOpen);
+  $('scopeSetBtn').classList.toggle('active',state.scopeSettingsOpen);
+  $('scopeSetBtn').setAttribute('aria-expanded',String(scopeHud&&state.scopeSettingsOpen));
   $('inspectBar').classList.toggle('show',state.inspect);
   $('leftControls').classList.toggle('hidden',state.inspect||!state.started);
   $('rightControls').classList.toggle('hidden',state.inspect||!state.started);
@@ -778,6 +810,7 @@ function playClick(){
 }
 function fire(now=performance.now()){
   if(!state.started||state.inspect||state.roundOver) return;
+  state.scopeSettingsOpen=false;
   if(now-state.lastShot<92) return;
   if(now<state.reloadUntil) return;
   if(state.ammo<=0){ playBuffer('dry',0.5); showMessage('Magasin kosong. Reload.'); state.firing=false; return; }
@@ -831,13 +864,25 @@ function reload(){
   playBuffer(Math.random()<0.5?'reload':'reload2',0.7); showMessage('Reload');
   setTimeout(()=>{state.ammo=30;updateHud();},1450);
 }
+function setZoom(value){
+  state.zoom=clamp(Math.round(Number(value)*10)/10,1,8);
+  $('zoomRange').value=state.zoom;
+  updateHud();
+}
+function setScopeSettings(open){
+  state.scopeSettingsOpen=!!open&&state.scope&&state.started&&!state.inspect;
+  if(state.scopeSettingsOpen) state.menuOpen=false;
+  updateHud();
+}
 function setAds(value){
   const next=!!value;
   if(next!==state.ads&&state.started) playBuffer(next?'adsIn':'adsOut',0.35);
-  state.ads=next; $('adsBtn').classList.toggle('active',state.ads); updateHud();
+  state.ads=next; state.scopeSettingsOpen=false;
+  $('adsBtn').classList.toggle('active',state.ads); updateHud();
 }
 function setScope(value){
   state.scope=!!value;
+  state.scopeSettingsOpen=false;
   scopeModel.visible=state.scope;
   if(rearSightModel) rearSightModel.visible=!state.scope;
   if(state.scope) setAds(true);
@@ -846,7 +891,7 @@ function setScope(value){
   updateHud();
 }
 function setInspect(value,view='side'){
-  state.inspect=!!value; state.inspectView=view;
+  state.inspect=!!value; state.inspectView=view; state.scopeSettingsOpen=false;
   if(state.inspect){
     state.firing=false; setAds(false);
     if(view==='side'){state.inspectYaw=1.42;state.inspectPitch=0.08;state.inspectDist=0.98;}
@@ -1005,7 +1050,11 @@ function beginGame(message){
 $('cameraBtn').addEventListener('click',startCamera);
 $('demoBtn').addEventListener('click',startDemo);
 $('opticBtn').addEventListener('click',()=>setScope(!state.scope));
-$('menuBtn').addEventListener('click',()=>{state.menuOpen=!state.menuOpen;updateHud();});
+$('menuBtn').addEventListener('click',()=>{state.menuOpen=!state.menuOpen;if(state.menuOpen)state.scopeSettingsOpen=false;updateHud();});
+$('scopeSetBtn').addEventListener('click',()=>setScopeSettings(!state.scopeSettingsOpen));
+$('closeScopeSheet').addEventListener('click',()=>setScopeSettings(false));
+$('zoomInBtn').addEventListener('click',()=>setZoom(state.zoom+0.5));
+$('zoomOutBtn').addEventListener('click',()=>setZoom(state.zoom-0.5));
 $('gyroBtn').addEventListener('click',async()=>{await requestOrientation();if(state.gyroEvents>0)calibrate();});
 $('inspectBtn').addEventListener('click',()=>{state.menuOpen=false;setInspect(true,'side');});
 $('exitInspect').addEventListener('click',()=>setInspect(false));
@@ -1021,24 +1070,70 @@ document.querySelectorAll('[data-turret]').forEach(btn=>btn.addEventListener('cl
   else state.turretElev=clamp(state.turretElev+Number(delta),-5,5);
   playClick(); updateHud();
 }));
-$('zoomRange').addEventListener('input',e=>{state.zoom=Number(e.target.value);updateHud();});
+$('zoomRange').addEventListener('input',e=>setZoom(e.target.value));
 $('focusRange').addEventListener('input',e=>{state.focus=Number(e.target.value);updateHud();});
 function bindHold(el,on,off){
-  const start=e=>{e.preventDefault();el.classList.add('active');on();};
-  const end=e=>{e.preventDefault();el.classList.remove('active');off&&off();};
+  let activePointer=null;
+  const start=e=>{
+    e.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    activePointer=e.pointerId;
+    try{el.setPointerCapture(e.pointerId);}catch{}
+    el.classList.add('active'); on();
+  };
+  const end=e=>{
+    if(activePointer!==null&&e.pointerId!==undefined&&e.pointerId!==activePointer) return;
+    e.preventDefault();
+    activePointer=null;
+    el.classList.remove('active'); off&&off();
+  };
   el.addEventListener('pointerdown',start);
-  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('pointerleave',end);
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',end);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 bindHold($('fireBtn'),()=>{state.firing=true;fire();},()=>state.firing=false);
 bindHold($('breathBtn'),()=>state.breath=true,()=>state.breath=false);
-let dragging=null;
+// Cegah callout, context menu, dan drag teks di area game. Credits tetap bisa dipilih.
+stage.addEventListener('contextmenu',e=>{
+  if(!e.target.closest('#creditsPanel')) e.preventDefault();
+});
+stage.addEventListener('dragstart',e=>{
+  if(!e.target.closest('#creditsPanel')) e.preventDefault();
+});
+stage.addEventListener('selectstart',e=>{
+  if(!e.target.closest('#creditsPanel')) e.preventDefault();
+});
+let dragging=null, pinch=null;
+const activePointers=new Map();
+function pointerDistance(){
+  const pts=[...activePointers.values()];
+  return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+}
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,input,a,.startCard,#menuSheet,#creditsPanel')) return;
-  dragging={x:e.clientX,y:e.clientY,yaw:state.dragYaw,pitch:state.dragPitch,iy:state.inspectYaw,ip:state.inspectPitch};
-  stage.setPointerCapture?.(e.pointerId);
+  if(e.target.closest('button,input,a,.startCard,#menuSheet,#scopeSheet,#creditsPanel')) return;
+  e.preventDefault();
+  window.getSelection()?.removeAllRanges();
+  if(state.scopeSettingsOpen) setScopeSettings(false);
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{stage.setPointerCapture(e.pointerId);}catch{}
+  if(state.scope&&activePointers.size===2){
+    dragging=null;
+    pinch={dist:pointerDistance(),zoom:state.zoom};
+    return;
+  }
+  dragging={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:state.dragYaw,pitch:state.dragPitch,iy:state.inspectYaw,ip:state.inspectPitch};
 });
 stage.addEventListener('pointermove',e=>{
-  if(!dragging) return;
+  if(activePointers.has(e.pointerId)) activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&state.scope&&activePointers.size>=2){
+    e.preventDefault();
+    const dist=pointerDistance();
+    if(pinch.dist>0&&dist>0) setZoom(pinch.zoom*dist/pinch.dist);
+    return;
+  }
+  if(!dragging||e.pointerId!==dragging.id) return;
   const dx=e.clientX-dragging.x, dy=e.clientY-dragging.y;
   if(state.inspect){
     state.inspectYaw=dragging.iy+dx*0.008;
@@ -1049,11 +1144,17 @@ stage.addEventListener('pointermove',e=>{
     state.dragPitch=clamp(dragging.pitch-dy*scale,-24,24);
   }
 });
-stage.addEventListener('pointerup',()=>dragging=null);
-stage.addEventListener('pointercancel',()=>dragging=null);
+function endStagePointer(e){
+  activePointers.delete(e.pointerId);
+  if(activePointers.size<2) pinch=null;
+  if(dragging&&e.pointerId===dragging.id) dragging=null;
+}
+stage.addEventListener('pointerup',endStagePointer);
+stage.addEventListener('pointercancel',endStagePointer);
+stage.addEventListener('lostpointercapture',endStagePointer);
 stage.addEventListener('wheel',e=>{
   if(state.inspect){state.inspectDist=clamp(state.inspectDist+e.deltaY*0.001,0.55,1.8);return;}
-  if(state.scope){state.zoom=clamp(state.zoom-Math.sign(e.deltaY)*0.5,1,8);$('zoomRange').value=state.zoom;updateHud();}
+  if(state.scope) setZoom(state.zoom-Math.sign(e.deltaY)*0.5);
 },{passive:true});
 const keys=new Set();
 addEventListener('keydown',e=>{
@@ -1065,7 +1166,7 @@ addEventListener('keydown',e=>{
   if(k==='i') setInspect(!state.inspect,'side');
   if(k==='c') calibrate();
   if(k==='b') state.breath=true;
-  if(k==='escape'){state.menuOpen=false;$('creditsPanel').classList.remove('show');updateHud();}
+  if(k==='escape'){state.menuOpen=false;state.scopeSettingsOpen=false;$('creditsPanel').classList.remove('show');updateHud();}
 });
 addEventListener('keyup',e=>{
   const k=e.key.toLowerCase(); keys.delete(k);
@@ -1212,7 +1313,7 @@ async function applyQueryMode(){
     if(view==='hip') setAds(false);
     if(view==='ads') setAds(true);
     if(view==='scope'){
-      state.zoom=Number(params.get('zoom')||4); $('zoomRange').value=state.zoom;
+      setZoom(params.get('zoom')||4);
       setScope(true); setAds(true);
     }
     if(params.get('targetYaw')) state.target.yaw=Number(params.get('targetYaw'));
@@ -1222,7 +1323,7 @@ async function applyQueryMode(){
   }
 }
 applyQueryMode();
-window.__sim={state,parts,rifle,externalModel,scopeModel,rearSightModel:()=>rearSightModel,carryHandle:null,renderer,scene,camera,setAds,setScope,setInspect,fire,reload,spawnTarget,startDemo,calibrate,bulletDrop,loadExternalModel,updateWeaponTransform,orientationQuat,relativeAim,requestOrientation,ensureAudio,audioState,audioBuffers:()=>audioBuffers,gyro};
+window.__sim={state,parts,rifle,externalModel,scopeModel,rearSightModel:()=>rearSightModel,carryHandle:null,renderer,scene,camera,setAds,setScope,setInspect,setZoom,setScopeSettings,fire,reload,spawnTarget,startDemo,calibrate,bulletDrop,loadExternalModel,updateWeaponTransform,orientationQuat,relativeAim,requestOrientation,ensureAudio,audioState,audioBuffers:()=>audioBuffers,gyro};
 window.__simReady=false;
 </script>
 </body>
