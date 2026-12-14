@@ -1,6 +1,6 @@
 # Iron Sight Range
 
-Prototipe web simulasi aiming AR-15/M4 dengan kamera HP sebagai latar. Mode permainan endless, tanpa timer dan tanpa game over karena waktu. Target baru terus muncul setelah target sebelumnya kena. Iron sight adalah default. Attachment optic generik yang tersedia adalah red dot 1x, holographic sight 1x, dan scope 1x sampai 8x. Hanya satu optic aktif pada satu waktu.
+Prototipe web simulasi aiming senjata dengan kamera HP sebagai latar. Mode firing range endless, tanpa timer dan tanpa game over karena waktu. Jarak target 10, 25, 50, 75, atau 100 m, jumlah target 1 sampai 5, dan jenis target lingkaran atau siluet manusia dapat diatur. Impact mark menempel di target dan feedback menunjukkan offset dari pusat. Iron sight adalah default. Senjata eksternal yang tersedia adalah M4A1, AK-47, RPK-74, MP5A5, SCAR-L, M870, P226, dan M1911A1. Attachment optic generik dibatasi per senjata: red dot 1x, holographic sight 1x, dan scope 1x sampai 8x hanya pada senjata yang mount-nya masuk akal.
 
 ## Menjalankan
 
@@ -38,8 +38,10 @@ Game dimainkan landscape di HP. Tombol mulai mencoba fullscreen dan mengunci ori
 - Saat scope aktif, zoom diatur dengan tombol + dan - di tepi kiri atau pinch dua jari. Panel setting tidak tampil permanen.
 - SET: membuka sheet sementara untuk zoom, parallax, dan turret scope. Sheet tertutup lewat tombol Tutup, Escape, tap di luar, FIRE, atau ADS.
 - NAPAS: tahan untuk mengurangi sway selama stamina tersedia.
-- MENU: aktifkan gyro, kalibrasi, inspect model, dan credits.
-- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O ganti optic, I inspect, C kalibrasi, B tahan napas, Escape menutup menu, pilihan optic, dan setting scope.
+- MENU: firing range, pilihan senjata, aktifkan gyro, kalibrasi, inspect model, dan credits.
+- Firing range: atur jarak, jumlah, dan jenis target, lalu Terapkan atau Reset impact. Target tunggal tetap berdiri dan impact mark menumpuk sampai reset. Pada mode banyak target, target bersih disiapkan setelah semua target kena.
+- Senjata: model eksternal dimuat saat pertama dipilih, lalu disimpan di cache sesi. Statistik magasin, fire mode, recoil, sway, reload, kecepatan peluru, dan drop berbeda per senjata.
+- Keyboard: WASD atau tombol panah, Shift untuk ADS, Space untuk fire, R reload, O ganti optic, G firing range, V senjata, I inspect, C kalibrasi, B tahan napas, Escape menutup sheet.
 
 ## Gyroscope
 
@@ -51,7 +53,7 @@ Arah tembakan berasal dari bore senjata saat FIRE, bukan selalu tengah layar. Re
 
 Reticle red dot dan holo adalah proyeksi collimated yang menunjuk arah bore/zero. Saat housing dan window bergeser karena misalignment, reticle tampak berpindah di dalam window tetapi tetap menunjuk titik dunia yang sama. Reticle tidak terkunci di tengah window dan tidak terkunci di tengah layar. Jadi tembakan tetap mengenai target bila reticle sudah berada di target walaupun posisinya tidak di tengah window, selain pengaruh drop dan sway saat peluru keluar. Parallax residual dibuat sangat kecil pada jarak dekat dan eye angle ekstrem, lalu hampir hilang pada 25 sampai 100 m. Residual red dot sedikit lebih terasa daripada holo.
 
-Kalibrasi ADS iron diturunkan dan dimundurkan agar front post serta protective ears terlihat jelas di dalam aperture solid saat alignment nol. Red dot memakai riser tinggi dan sempit, lalu ADS dimundurkan agar window bersih dari receiver, charging handle, handguard, dan front sight. Holo memakai bentuk compact dengan hood membulat, battery compartment melintang di depan kiri, dan panel kontrol belakang. Lingkaran reticle holo dikalibrasi sekitar 65 MOA, jadi hanya menempati sebagian kecil window, bukan memenuhi window.
+Kalibrasi ADS iron diturunkan dan dimundurkan agar front post original terlihat di dalam aperture solid saat alignment nol. Red dot memakai riser tinggi dan sempit, lalu ADS dimundurkan agar window bersih dari receiver, charging handle, dan handguard. Holo memakai bentuk compact dengan hood membulat, battery compartment melintang di depan kiri, dan panel kontrol belakang. Lingkaran reticle holo dikalibrasi sekitar 65 MOA, jadi hanya menempati sebagian kecil window, bukan memenuhi window.
 
 ## Audio
 
@@ -59,25 +61,25 @@ Suara tembakan, reload, dry click, dan klik optic dibuat dengan earshot dari kat
 
 ## Bundle standalone
 
-Publish GitHub Pages memakai satu `index.html`. Bundle dibuat dari source ini:
+Publish GitHub Pages harus menyertakan `index.html` hasil bundle dan folder `assets/*.glb`. Bundle dibuat dari source ini:
 
 ```bash
 cd ~/workspace/scope-sim-web
 python3 tools/bundle.py
 ```
 
-Hasilnya `iron-sight-range-standalone.html`: Three.js dari CDN jsDelivr versi 0.187.0, model GLB dan audio ter-embed sebagai data URI. Source `index.html` tetap memakai vendor dan aset lokal agar mudah dikembangkan.
+Hasilnya `iron-sight-range-standalone.html`: Three.js dari CDN jsDelivr versi 0.187.0, model M4A1 dan audio ter-embed sebagai data URI. Senjata lazy-load lain dimuat dari `https://ramarfx.github.io/range/assets/` agar bundle tidak menjadi raksasa. Source `index.html` tetap memakai vendor dan aset lokal agar mudah dikembangkan.
 
 ## Model dan credits
 
-Model senjata utama adalah “M4A1” oleh Firewarden dari Sketchfab, berlisensi CC BY 4.0. File berasal dari repo cktang88/3d-fps, yang menyatakan model first-person dimodifikasi dan AO dibakar. Integrasi ini mengubah skala menjadi 0,5, menyembunyikan arms, mengatur pivot dari socket, menganimasikan magasin dan charging handle, serta menambahkan attachment optic generik dan gameplay.
+Semua model senjata berasal dari repo cktang88/3d-fps, yang menyatakan model first-person berlisensi CC BY 4.0 kecuali dicatat lain, dimodifikasi, dan AO dibakar. M4A1 oleh Firewarden, AK-47 dan RPK-74 memakai mesh AK Operation Steel Tide dengan mesh dasar CC0 menurut README upstream, MP5A5 oleh Rotuma, P226 oleh Alexcanot, M1911 oleh egorbelous, SCAR-L oleh Hitansh_3DArtist, dan shotgun M870 oleh ccransh serta tris09. Integrasi ini mengubah skala menjadi 0,5, menyembunyikan arms, mengatur pivot dari socket, menganimasikan magasin, charging handle, slide, atau pump bila node tersedia, serta menambahkan attachment optic generik dan gameplay. Front sight semua senjata memakai geometri bawaan model, tanpa objek front sight tambahan.
 
 - Sketchfab: https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6
 - Lisensi: https://creativecommons.org/licenses/by/4.0/
 - Repo sumber file: https://github.com/cktang88/3d-fps
 - Detail atribusi dan batas akurasi: `SOURCES.md`
 
-Atribusi juga tampil pada layar awal dan tombol CREDITS di UI. Jangan hapus atribusi tersebut.
+Atribusi juga tampil pada layar awal dan tombol CREDITS di UI. Jangan hapus atribusi tersebut. PKM belum ditambahkan karena model PKM CC BY yang ditemukan di Sketchfab membutuhkan autentikasi untuk diunduh dan belum ada mirror legal yang terverifikasi. RPK-74 adalah fallback LMG dengan label benar, bukan PKM.
 
 ## Batas
 
